@@ -1,0 +1,361 @@
+{% extends 'jobs/base.html' %}
+
+{% block title %}Browse Jobs - JobBoard Pro{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero" style="padding: 2rem 0;">
+    <div class="container">
+        <h1>Browse Jobs</h1>
+        <p>Find your next career opportunity from our extensive job listings</p>
+    </div>
+</section>
+
+<!-- Search Section -->
+<section class="search-section">
+    <div class="container">
+        <form id="search-form" class="search-form">
+            <div class="form-group">
+                <label class="form-label">Keywords</label>
+                <input type="text" name="search" class="form-control" placeholder="Job title, skills, or keywords"
+                    value="{{ request.GET.search }}">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Location</label>
+                <input type="text" name="location" class="form-control" placeholder="City or remote"
+                    value="{{ request.GET.location }}">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Job Type</label>
+                <select name="job_type" class="form-control">
+                    <option value="">All Types</option>
+                    <option value="full_time" {% if request.GET.job_type=='full_time' %}selected{% endif %}>Full Time
+                    </option>
+                    <option value="part_time" {% if request.GET.job_type=='part_time' %}selected{% endif %}>Part Time
+                    </option>
+                    <option value="contract" {% if request.GET.job_type=='contract' %}selected{% endif %}>Contract
+                    </option>
+                    <option value="internship" {% if request.GET.job_type=='internship' %}selected{% endif %}>Internship
+                    </option>
+                    <option value="remote" {% if request.GET.job_type=='remote' %}selected{% endif %}>Remote</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-search"></i> Search Jobs
+            </button>
+        </form>
+    </div>
+</section>
+
+<!-- Jobs Section -->
+<section class="jobs-section">
+    <div class="container">
+        <div class="main-layout">
+            <!-- Filters Sidebar -->
+            <aside class="filters-sidebar">
+                <div class="filter-group">
+                    <h4 class="filter-title">Experience Level</h4>
+                    <div class="filter-options">
+                        <label class="filter-option">
+                            <input type="checkbox" name="experience_level" value="entry" {% if 'entry' in
+                                request.GET.experience_level %}checked{% endif %}>
+                            Entry Level
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" name="experience_level" value="mid" {% if 'mid' in
+                                request.GET.experience_level %}checked{% endif %}>
+                            Mid Level
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" name="experience_level" value="senior" {% if 'senior' in
+                                request.GET.experience_level %}checked{% endif %}>
+                            Senior Level
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" name="experience_level" value="executive" {% if 'executive' in
+                                request.GET.experience_level %}checked{% endif %}>
+                            Executive
+                        </label>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <h4 class="filter-title">Work Type</h4>
+                    <div class="filter-options">
+                        <label class="filter-option">
+                            <input type="checkbox" name="is_remote" value="true" {% if request.GET.is_remote=='true'
+                                %}checked{% endif %}>
+                            Remote Only
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" name="is_featured" value="true" {% if request.GET.is_featured=='true'
+                                %}checked{% endif %}>
+                            Featured Jobs
+                        </label>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <h4 class="filter-title">Salary Range</h4>
+                    <div class="filter-options">
+                        <label class="filter-option">
+                            <input type="checkbox" name="salary_min" value="50000">
+                            $50,000+
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" name="salary_min" value="75000">
+                            $75,000+
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" name="salary_min" value="100000">
+                            $100,000+
+                        </label>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <h4 class="filter-title">Posted Within</h4>
+                    <div class="filter-options">
+                        <label class="filter-option">
+                            <input type="radio" name="posted_within" value="1day">
+                            Last 24 hours
+                        </label>
+                        <label class="filter-option">
+                            <input type="radio" name="posted_within" value="1week">
+                            Last week
+                        </label>
+                        <label class="filter-option">
+                            <input type="radio" name="posted_within" value="1month">
+                            Last month
+                        </label>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Jobs Grid -->
+            <main>
+                <div class="section-header">
+                    <h2 class="section-title">Available Jobs</h2>
+                    <div class="d-flex gap-2">
+                        <select id="sort-select" class="form-control" style="width: auto;">
+                            <option value="-posted_at">Most Recent</option>
+                            <option value="title">Title A-Z</option>
+                            <option value="-salary_min">Highest Salary</option>
+                            <option value="views_count">Most Popular</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="jobs-container">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        Loading jobs...
+                    </div>
+                </div>
+
+                <!-- Pagination -->
+                <nav id="pagination-container" class="mt-4">
+                    <!-- Pagination will be inserted here -->
+                </nav>
+            </main>
+        </div>
+    </div>
+</section>
+
+<!-- Apply Modal -->
+<div class="modal fade" id="applyModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Apply for Job</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="apply-form">
+                <div class="modal-body">
+                    <input type="hidden" id="job-id" name="job_id">
+
+                    <div class="form-group mb-3">
+                        <label class="form-label">Resume Option</label>
+                        <div class="d-flex gap-3 mb-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="resume_option" id="use-existing"
+                                    value="existing" checked>
+                                <label class="form-check-label" for="use-existing">Use Existing</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="resume_option" id="upload-new"
+                                    value="upload">
+                                <label class="form-check-label" for="upload-new">Upload New</label>
+                            </div>
+                        </div>
+
+                        <div id="existing-resume-container">
+                            <select id="resume-select" name="resume" class="form-control">
+                                <option value="">Choose a resume...</option>
+                            </select>
+                        </div>
+                        <div id="new-resume-container" style="display: none;">
+                            <input type="file" id="resume-file" name="resume_file" class="form-control"
+                                accept=".pdf,.doc,.docx">
+                            <small class="text-muted">Accepted formats: PDF, DOC, DOCX</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="form-label">Cover Letter</label>
+                        <textarea id="cover-letter" name="cover_letter" class="form-control" rows="5"
+                            placeholder="Tell the employer why you're perfect for this position..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Submit Application</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Load all jobs on page load
+        searchJobs({});
+
+        // Handle filter changes
+        document.querySelectorAll('.filters-sidebar input').forEach(input => {
+            input.addEventListener('change', function () {
+                loadJobsFromURL();
+            });
+        });
+
+        // Handle sort change
+        document.getElementById('sort-select').addEventListener('change', function () {
+            loadJobsFromURL();
+        });
+
+        // Toggle resume options
+        document.querySelectorAll('input[name="resume_option"]').forEach(radio => {
+            radio.addEventListener('change', function () {
+                const existingContainer = document.getElementById('existing-resume-container');
+                const newContainer = document.getElementById('new-resume-container');
+
+                if (this.value === 'existing') {
+                    existingContainer.style.display = 'block';
+                    newContainer.style.display = 'none';
+                } else {
+                    existingContainer.style.display = 'none';
+                    newContainer.style.display = 'block';
+                }
+            });
+        });
+
+        // Load user resumes when apply modal opens
+        const applyModal = document.getElementById('applyModal');
+        applyModal.addEventListener('show.bs.modal', async function () {
+            try {
+                const resumes = await apiCall('resumes/');
+                const select = document.getElementById('resume-select');
+
+                select.innerHTML = '<option value="">Choose a resume...</option>';
+                resumes.forEach(resume => {
+                    const option = document.createElement('option');
+                    option.value = resume.id;
+                    option.textContent = resume.file_name + (resume.is_default ? ' (Default)' : '');
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Failed to load resumes:', error);
+            }
+        });
+    });
+
+    function loadJobsFromURL() {
+        const params = new URLSearchParams(window.location.search);
+
+        // Add filter values
+        document.querySelectorAll('.filters-sidebar input:checked').forEach(input => {
+            if (input.type === 'checkbox') {
+                if (params.has(input.name)) {
+                    const existing = params.get(input.name).split(',');
+                    if (!existing.includes(input.value)) {
+                        existing.push(input.value);
+                        params.set(input.name, existing.join(','));
+                    }
+                } else {
+                    params.set(input.name, input.value);
+                }
+            } else {
+                params.set(input.name, input.value);
+            }
+        });
+
+        // Add sort
+        const sortValue = document.getElementById('sort-select').value;
+        if (sortValue) {
+            params.set('ordering', sortValue);
+        }
+
+        // Update URL without page reload
+        const newURL = window.location.pathname + '?' + params.toString();
+        window.history.pushState({}, '', newURL);
+
+        // Load jobs
+        searchJobs(Object.fromEntries(params));
+    }
+
+    function updatePagination(data) {
+        const container = document.getElementById('pagination-container');
+        if (!container) return;
+
+        if (!data.next && !data.previous) {
+            container.innerHTML = '';
+            return;
+        }
+
+        let paginationHTML = '<ul class="pagination justify-content-center">';
+
+        if (data.previous) {
+            paginationHTML += `<li class="page-item">
+            <a class="page-link" href="#" onclick="loadPage('${data.previous}'); return false;">Previous</a>
+        </li>`;
+        }
+
+        if (data.next) {
+            paginationHTML += `<li class="page-item">
+            <a class="page-link" href="#" onclick="loadPage('${data.next}'); return false;">Next</a>
+        </li>`;
+        }
+
+        paginationHTML += '</ul>';
+        container.innerHTML = paginationHTML;
+    }
+
+    async function loadPage(url) {
+        try {
+            showLoading(document.getElementById('jobs-container'));
+
+            const response = await fetch(url);
+            const data = await response.json();
+
+            displayJobs(data.results || data);
+            updatePagination(data);
+
+        } catch (error) {
+            console.error('Failed to load page:', error);
+            showAlert('Failed to load jobs. Please try again.', 'error');
+        }
+    }
+
+    // Open apply modal
+    function openApplyModal(jobId) {
+        document.getElementById('job-id').value = jobId;
+        const modal = new bootstrap.Modal(document.getElementById('applyModal'));
+        modal.show();
+    }
+</script>
+{% endblock %}

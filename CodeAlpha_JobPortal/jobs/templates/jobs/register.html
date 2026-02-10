@@ -1,0 +1,111 @@
+{% extends 'jobs/base.html' %}
+
+{% block title %}Register - JobBoard Pro{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="auth-container">
+                <div class="auth-header">
+                    <h2 class="auth-title">Create Account</h2>
+                    <p class="auth-subtitle">Join our community of job seekers and employers</p>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label class="form-label">First Name</label>
+                                <input type="text" name="first_name" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label class="form-label">Last Name</label>
+                                <input type="text" name="last_name" class="form-control" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group mb-3">
+                        <label class="form-label">Username</label>
+                        <input type="text" name="username" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" name="password" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group mb-3">
+                        <label class="form-label">I am a...</label>
+                        <select name="user_type" class="form-control" required>
+                            <option value="">Select your role</option>
+                            <option value="candidate">Job Seeker</option>
+                            <option value="employer">Employer</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Employer Fields -->
+                    <div id="employer-fields" class="hidden">
+                        <div class="form-group mb-3">
+                            <label class="form-label">Company Name</label>
+                            <input type="text" name="company_name" class="form-control">
+                        </div>
+                    </div>
+                    
+                    <!-- Candidate Fields -->
+                    <div id="candidate-fields" class="hidden">
+                        <div class="form-group mb-3">
+                            <label class="form-label">Location</label>
+                            <input type="text" name="location" class="form-control" placeholder="City, Country">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100 mb-3">
+                        <i class="fas fa-user-plus"></i> Create Account
+                    </button>
+                </form>
+                
+                <div class="text-center">
+                    <p>Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const userTypeSelect = document.querySelector('select[name="user_type"]');
+    const employerFields = document.getElementById('employer-fields');
+    const candidateFields = document.getElementById('candidate-fields');
+    
+    userTypeSelect.addEventListener('change', function() {
+        const userType = this.value;
+        
+        // Hide all fields
+        employerFields.classList.add('hidden');
+        candidateFields.classList.add('hidden');
+        
+        // Show relevant fields
+        if (userType === 'employer') {
+            employerFields.classList.remove('hidden');
+            document.querySelector('input[name="company_name"]').required = true;
+        } else if (userType === 'candidate') {
+            candidateFields.classList.remove('hidden');
+        }
+    });
+});
+</script>
+{% endblock %}

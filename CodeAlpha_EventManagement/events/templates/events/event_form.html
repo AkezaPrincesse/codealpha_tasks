@@ -1,0 +1,449 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if form.instance.pk %}
+        Edit Event - {{ form.instance.title }} - EventHub
+    {% else %}
+        Create New Event - EventHub
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">
+                        {% if form.instance.pk %}
+                            <i class="fas fa-edit me-2"></i>Edit Event
+                        {% else %}
+                            <i class="fas fa-plus me-2"></i>Create New Event
+                        {% endif %}
+                    </h3>
+                    <p class="mb-0 opacity-75">
+                        {% if form.instance.pk %}
+                            Update your event information
+                        {% else %}
+                            Fill out the details to create your event
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <!-- Basic Information Section -->
+                        <div class="section-header mb-4">
+                            <h5 class="border-bottom pb-2">
+                                <i class="fas fa-info-circle me-2 text-primary"></i>Basic Information
+                            </h5>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-8">
+                                <label for="{{ form.title.id_for_label }}" class="form-label">Event Title *</label>
+                                {{ form.title }}
+                                {% if form.title.errors %}
+                                    <div class="text-danger small mt-1">{{ form.title.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <label for="{{ form.category.id_for_label }}" class="form-label">Category *</label>
+                                {{ form.category }}
+                                {% if form.category.errors %}
+                                    <div class="text-danger small mt-1">{{ form.category.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.short_description.id_for_label }}" class="form-label">Short Description *</label>
+                            {{ form.short_description }}
+                            {% if form.short_description.errors %}
+                                <div class="text-danger small mt-1">{{ form.short_description.errors }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">This will appear on event cards (max 300 characters)</small>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">Full Description *</label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                                <div class="text-danger small mt-1">{{ form.description.errors }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">Detailed information about your event</small>
+                        </div>
+
+                        <!-- Date & Time Section -->
+                        <div class="section-header mb-4">
+                            <h5 class="border-bottom pb-2">
+                                <i class="fas fa-calendar-alt me-2 text-primary"></i>Date & Time
+                            </h5>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.start_datetime.id_for_label }}" class="form-label">Event Start *</label>
+                                {{ form.start_datetime }}
+                                {% if form.start_datetime.errors %}
+                                    <div class="text-danger small mt-1">{{ form.start_datetime.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.end_datetime.id_for_label }}" class="form-label">Event End *</label>
+                                {{ form.end_datetime }}
+                                {% if form.end_datetime.errors %}
+                                    <div class="text-danger small mt-1">{{ form.end_datetime.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label for="{{ form.registration_start.id_for_label }}" class="form-label">Registration Opens *</label>
+                                {{ form.registration_start }}
+                                {% if form.registration_start.errors %}
+                                    <div class="text-danger small mt-1">{{ form.registration_start.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.registration_end.id_for_label }}" class="form-label">Registration Closes *</label>
+                                {{ form.registration_end }}
+                                {% if form.registration_end.errors %}
+                                    <div class="text-danger small mt-1">{{ form.registration_end.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Location Section -->
+                        <div class="section-header mb-4">
+                            <h5 class="border-bottom pb-2">
+                                <i class="fas fa-map-marker-alt me-2 text-primary"></i>Location Information
+                            </h5>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.venue_name.id_for_label }}" class="form-label">Venue Name *</label>
+                            {{ form.venue_name }}
+                            {% if form.venue_name.errors %}
+                                <div class="text-danger small mt-1">{{ form.venue_name.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.address.id_for_label }}" class="form-label">Address *</label>
+                            {{ form.address }}
+                            {% if form.address.errors %}
+                                <div class="text-danger small mt-1">{{ form.address.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-4">
+                                <label for="{{ form.city.id_for_label }}" class="form-label">City *</label>
+                                {{ form.city }}
+                                {% if form.city.errors %}
+                                    <div class="text-danger small mt-1">{{ form.city.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <label for="{{ form.state.id_for_label }}" class="form-label">State *</label>
+                                {{ form.state }}
+                                {% if form.state.errors %}
+                                    <div class="text-danger small mt-1">{{ form.state.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <label for="{{ form.zip_code.id_for_label }}" class="form-label">ZIP Code</label>
+                                {{ form.zip_code }}
+                                {% if form.zip_code.errors %}
+                                    <div class="text-danger small mt-1">{{ form.zip_code.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Pricing & Capacity Section -->
+                        <div class="section-header mb-4">
+                            <h5 class="border-bottom pb-2">
+                                <i class="fas fa-ticket-alt me-2 text-primary"></i>Pricing & Capacity
+                            </h5>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="{{ form.max_capacity.id_for_label }}" class="form-label">Maximum Capacity *</label>
+                                {{ form.max_capacity }}
+                                {% if form.max_capacity.errors %}
+                                    <div class="text-danger small mt-1">{{ form.max_capacity.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check mt-4">
+                                    {{ form.is_free }}
+                                    <label class="form-check-label" for="{{ form.is_free.id_for_label }}">
+                                        <strong>This is a free event</strong>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="{{ form.price.id_for_label }}" class="form-label">Price ($)</label>
+                                {{ form.price }}
+                                {% if form.price.errors %}
+                                    <div class="text-danger small mt-1">{{ form.price.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Contact Information Section -->
+                        <div class="section-header mb-4">
+                            <h5 class="border-bottom pb-2">
+                                <i class="fas fa-phone me-2 text-primary"></i>Contact Information
+                            </h5>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.contact_email.id_for_label }}" class="form-label">Contact Email *</label>
+                                {{ form.contact_email }}
+                                {% if form.contact_email.errors %}
+                                    <div class="text-danger small mt-1">{{ form.contact_email.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.contact_phone.id_for_label }}" class="form-label">Contact Phone</label>
+                                {{ form.contact_phone }}
+                                {% if form.contact_phone.errors %}
+                                    <div class="text-danger small mt-1">{{ form.contact_phone.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label for="{{ form.website_url.id_for_label }}" class="form-label">Event Website</label>
+                                {{ form.website_url }}
+                                {% if form.website_url.errors %}
+                                    <div class="text-danger small mt-1">{{ form.website_url.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.image.id_for_label }}" class="form-label">Event Image URL</label>
+                                {{ form.image }}
+                                {% if form.image.errors %}
+                                    <div class="text-danger small mt-1">{{ form.image.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Event Options Section -->
+                        <div class="section-header mb-4">
+                            <h5 class="border-bottom pb-2">
+                                <i class="fas fa-cog me-2 text-primary"></i>Event Options
+                            </h5>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.status.id_for_label }}" class="form-label">Event Status *</label>
+                            {{ form.status }}
+                            {% if form.status.errors %}
+                                <div class="text-danger small mt-1">{{ form.status.errors }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">
+                                <strong>Draft:</strong> Event is not visible to the public<br>
+                                <strong>Published:</strong> Event is visible and open for registration
+                            </small>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="form-check mb-3">
+                                    {{ form.requires_approval }}
+                                    <label class="form-check-label" for="{{ form.requires_approval.id_for_label }}">
+                                        <strong>Require approval for registration</strong>
+                                    </label>
+                                    <small class="form-text text-muted d-block">Check this if you want to manually approve each registration</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check mb-3">
+                                    {{ form.is_featured }}
+                                    <label class="form-check-label" for="{{ form.is_featured.id_for_label }}">
+                                        <strong>Feature this event</strong>
+                                    </label>
+                                    <small class="form-text text-muted d-block">Featured events appear prominently on the homepage</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form Errors -->
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger" role="alert">
+                                <h6><i class="fas fa-exclamation-triangle me-2"></i>Please correct the following:</h6>
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+
+                        <!-- Form Actions -->
+                        <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                            <div>
+                                <a href="{% url 'events:my_events' %}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times me-2"></i>Cancel
+                                </a>
+                            </div>
+                            <div>
+                                {% if form.instance.pk %}
+                                    <button type="submit" class="btn btn-primary btn-lg">
+                                        <i class="fas fa-save me-2"></i>Update Event
+                                    </button>
+                                {% else %}
+                                    <button type="submit" class="btn btn-primary btn-lg">
+                                        <i class="fas fa-plus me-2"></i>Create Event
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.section-header h5 {
+    color: #495057;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.form-label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+.form-control:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.form-check-input:checked {
+    background-color: #007bff;
+    border-color: #007bff;
+}
+
+.card {
+    border: none;
+    border-radius: 15px;
+}
+
+.card-header {
+    border-top-left-radius: 15px;
+    border-top-right-radius: 15px;
+}
+
+.text-danger.small {
+    font-size: 0.875em;
+    margin-top: 0.25rem;
+}
+
+.form-text.text-muted {
+    font-size: 0.875em;
+}
+
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+.btn-lg {
+    padding: 0.75rem 2rem;
+}
+
+.alert {
+    border-radius: 8px;
+}
+
+/* Custom styling for datetime inputs */
+input[type="datetime-local"] {
+    padding: 0.5rem 0.75rem;
+}
+
+/* Form section spacing */
+.section-header {
+    margin-top: 2rem;
+}
+
+.section-header:first-child {
+    margin-top: 0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .d-flex.justify-content-between {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .d-flex.justify-content-between > div {
+        width: 100%;
+        text-align: center;
+    }
+
+    .btn-lg {
+        width: 100%;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle free event checkbox
+    const isFreeCheckbox = document.getElementById('{{ form.is_free.id_for_label }}');
+    const priceInput = document.getElementById('{{ form.price.id_for_label }}');
+
+    function togglePriceField() {
+        if (isFreeCheckbox && priceInput) {
+            if (isFreeCheckbox.checked) {
+                priceInput.value = '0.00';
+                priceInput.disabled = true;
+                priceInput.parentElement.style.opacity = '0.6';
+            } else {
+                priceInput.disabled = false;
+                priceInput.parentElement.style.opacity = '1';
+            }
+        }
+    }
+
+    if (isFreeCheckbox) {
+        isFreeCheckbox.addEventListener('change', togglePriceField);
+        togglePriceField(); // Initialize on page load
+    }
+
+    // Auto-fill contact email with user's email if empty
+    const contactEmailInput = document.getElementById('{{ form.contact_email.id_for_label }}');
+    if (contactEmailInput && !contactEmailInput.value && '{{ user.email }}') {
+        contactEmailInput.value = '{{ user.email }}';
+    }
+
+    // Character counter for short description
+    const shortDescInput = document.getElementById('{{ form.short_description.id_for_label }}');
+    if (shortDescInput) {
+        const maxLength = 300;
+        const counter = document.createElement('small');
+        counter.className = 'form-text text-muted';
+        counter.style.float = 'right';
+
+        function updateCounter() {
+            const remaining = maxLength - shortDescInput.value.length;
+            counter.textContent = remaining + ' characters remaining';
+            counter.style.color = remaining < 50 ? '#dc3545' : '#6c757d';
+        }
+
+        shortDescInput.addEventListener('input', updateCounter);
+        shortDescInput.parentElement.appendChild(counter);
+        updateCounter();
+    }
+});
+</script>
+{% endblock %}

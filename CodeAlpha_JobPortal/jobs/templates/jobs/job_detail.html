@@ -1,0 +1,241 @@
+{% extends 'jobs/base.html' %}
+{% load humanize %}
+
+{% block title %}{{ job.title }} - JobBoard Pro{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero" style="padding: 2rem 0;">
+    <div class="container">
+        <h1>{{ job.title }}</h1>
+        <p>{{ job.employer_name }} • {{ job.location }}</p>
+    </div>
+</section>
+
+<!-- Job Details Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-4">
+                            <div>
+                                <h2 class="card-title">{{ job.title }}</h2>
+                                <p class="text-muted">{{ job.employer_name }} • {{ job.location }}</p>
+                            </div>
+                            {% if job.is_featured %}
+                            <span class="badge bg-warning fs-6">Featured</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="job-meta mb-4">
+                            <span class="badge bg-primary me-2">{% if job.job_type == 'full_time' %}Full Time{% elif
+                                job.job_type == 'part_time' %}Part Time{% elif job.job_type == 'contract' %}Contract{%
+                                elif job.job_type == 'internship' %}Internship{% elif job.job_type == 'temporary'
+                                %}Temporary{% else %}{{ job.job_type|title }}{% endif %}</span>
+                            <span class="badge bg-info me-2">{% if job.experience_level == 'entry' %}Entry Level{% elif
+                                job.experience_level == 'mid' %}Mid Level{% elif job.experience_level == 'senior'
+                                %}Senior Level{% elif job.experience_level == 'executive' %}Executive{% else %}{{
+                                job.experience_level|title }}{% endif %}</span>
+                            {% if job.is_remote %}
+                            <span class="badge bg-success me-2">Remote</span>
+                            {% endif %}
+                        </div>
+
+                        {% if job.salary_min or job.salary_max %}
+                        <div class="alert alert-info mb-4">
+                            <strong>Salary:</strong>
+                            {% if job.salary_min %}${{ job.salary_min|intcomma }}{% endif %}
+                            {% if job.salary_max and job.salary_min %} - {% endif %}
+                            {% if job.salary_max %}${{ job.salary_max|intcomma }}{% endif %}
+                        </div>
+                        {% endif %}
+
+                        <div class="mb-4">
+                            <h4>Job Description</h4>
+                            <p>{{ job.description|default:"No description provided" }}</p>
+                        </div>
+
+                        {% if job.requirements %}
+                        <div class="mb-4">
+                            <h4>Requirements</h4>
+                            <p>{{ job.requirements }}</p>
+                        </div>
+                        {% endif %}
+
+                        {% if job.responsibilities %}
+                        <div class="mb-4">
+                            <h4>Responsibilities</h4>
+                            <p>{{ job.responsibilities }}</p>
+                        </div>
+                        {% endif %}
+
+                        {% if job.benefits %}
+                        <div class="mb-4">
+                            <h4>Benefits</h4>
+                            <p>{{ job.benefits }}</p>
+                        </div>
+                        {% endif %}
+
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-primary" onclick="openApplyModal('{{ job.id }}')">
+                                <i class="fas fa-paper-plane"></i> Apply Now
+                            </button>
+                            <button class="btn btn-outline-secondary" onclick="saveJob('{{ job.id }}')">
+                                <i class="fas fa-bookmark"></i> Save Job
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>Job Summary</h5>
+                        <ul class="list-unstyled">
+                            <li><strong>Location:</strong> {{ job.location }}</li>
+                            <li><strong>Job Type:</strong> {% if job.job_type == 'full_time' %}Full Time{% elif
+                                job.job_type == 'part_time' %}Part Time{% elif job.job_type == 'contract' %}Contract{%
+                                elif job.job_type == 'internship' %}Internship{% elif job.job_type == 'temporary'
+                                %}Temporary{% else %}{{ job.job_type|title }}{% endif %}</li>
+                            <li><strong>Experience:</strong> {% if job.experience_level == 'entry' %}Entry Level{% elif
+                                job.experience_level == 'mid' %}Mid Level{% elif job.experience_level == 'senior'
+                                %}Senior Level{% elif job.experience_level == 'executive' %}Executive{% else %}{{
+                                job.experience_level|title }}{% endif %}</li>
+                            {% if job.is_remote %}
+                            <li><strong>Remote:</strong> Yes</li>
+                            {% endif %}
+                            <li><strong>Posted:</strong> {{ job.posted_at|date:"M d, Y" }}</li>
+                        </ul>
+
+                        {% if job.application_deadline %}
+                        <div class="alert alert-warning mt-3">
+                            <strong>Application Deadline:</strong><br>
+                            {{ job.application_deadline|date:"M d, Y" }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card mt-3">
+                    <div class="card-body">
+                        <h5>Company Information</h5>
+                        <p class="mb-1"><strong>{{ job.employer_name }}</strong></p>
+                        {% if job.employer_description %}
+                        <p class="small text-muted">{{ job.employer_description|truncatewords:20 }}</p>
+                        {% endif %}
+                        <a href="#" class="btn btn-outline-primary btn-sm">View Company Profile</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Apply Modal -->
+<div class="modal fade" id="applyModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Apply for {{ job.title }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="apply-form">
+                <div class="modal-body">
+                    <input type="hidden" id="job-id" name="job_id" value="{{ job.id }}">
+
+                    <div class="form-group mb-3">
+                        <label class="form-label">Resume Option</label>
+                        <div class="d-flex gap-3 mb-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="resume_option"
+                                    id="details-use-existing" value="existing" checked>
+                                <label class="form-check-label" for="details-use-existing">Use Existing</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="resume_option"
+                                    id="details-upload-new" value="upload">
+                                <label class="form-check-label" for="details-upload-new">Upload New</label>
+                            </div>
+                        </div>
+
+                        <div id="existing-resume-container">
+                            <select id="resume-select" name="resume" class="form-control">
+                                <option value="">Choose a resume...</option>
+                            </select>
+                        </div>
+                        <div id="new-resume-container" style="display: none;">
+                            <input type="file" id="resume-file" name="resume_file" class="form-control"
+                                accept=".pdf,.doc,.docx">
+                            <small class="text-muted">Accepted formats: PDF, DOC, DOCX</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="form-label">Cover Letter</label>
+                        <textarea id="cover-letter" name="cover_letter" class="form-control" rows="5"
+                            placeholder="Tell the employer why you're perfect for this position..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Submit Application</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Toggle resume options
+        document.querySelectorAll('input[name="resume_option"]').forEach(radio => {
+            radio.addEventListener('change', function () {
+                const existingContainer = document.getElementById('existing-resume-container');
+                const newContainer = document.getElementById('new-resume-container');
+
+                if (this.value === 'existing') {
+                    existingContainer.style.display = 'block';
+                    newContainer.style.display = 'none';
+                } else {
+                    existingContainer.style.display = 'none';
+                    newContainer.style.display = 'block';
+                }
+            });
+        });
+
+        // Load user resumes when apply modal opens
+        const applyModal = document.getElementById('applyModal');
+        applyModal.addEventListener('show.bs.modal', async function () {
+            try {
+                const resumes = await apiCall('resumes/');
+                const select = document.getElementById('resume-select');
+
+                select.innerHTML = '<option value="">Choose a resume...</option>';
+                resumes.forEach(resume => {
+                    const option = document.createElement('option');
+                    option.value = resume.id;
+                    option.textContent = resume.file_name + (resume.is_default ? ' (Default)' : '');
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Failed to load resumes:', error);
+                if (error.message.includes('401')) {
+                    showAlert('Please login to apply for jobs', 'warning');
+                }
+            }
+        });
+    });
+
+    // Open apply modal
+    function openApplyModal(jobId) {
+        document.getElementById('job-id').value = jobId;
+        const modal = new bootstrap.Modal(document.getElementById('applyModal'));
+        modal.show();
+    }
+</script>
+{% endblock %}

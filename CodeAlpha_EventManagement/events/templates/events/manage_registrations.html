@@ -1,0 +1,503 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Registrations - {{ event.title }} - EventHub{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Event Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'events:my_events' %}">My Events</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'events:event_detail' event.slug %}">{{ event.title|truncatechars:30 }}</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Manage Registrations</li>
+                </ol>
+            </nav>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="mb-1">{{ event.title }}</h2>
+                            <p class="text-muted mb-2">
+                                <i class="fas fa-calendar me-2"></i>{{ event.start_date|date:"M d, Y" }} at {{ event.start_time|time:"g:i A" }}
+                                <span class="ms-3">
+                                    <i class="fas fa-map-marker-alt me-2"></i>{{ event.venue_name }}
+                                </span>
+                            </p>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="badge bg-{{ event.category.color|default:'primary' }}">{{ event.category.name }}</span>
+                                <span class="badge bg-success">{{ registrations.count }}/{{ event.max_capacity }} Registered</span>
+                                {% if event.is_featured %}
+                                    <span class="badge bg-warning text-dark">Featured</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <a href="{% url 'events:event_detail' event.slug %}" class="btn btn-outline-primary me-2">
+                                <i class="fas fa-eye me-2"></i>View Event
+                            </a>
+                            <a href="{% url 'events:edit_event' event.slug %}" class="btn btn-primary">
+                                <i class="fas fa-edit me-2"></i>Edit Event
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card stats-card text-center">
+                <div class="card-body">
+                    <i class="fas fa-users fa-2x text-primary mb-2"></i>
+                    <h3 class="mb-1">{{ stats.total_registrations }}</h3>
+                    <small class="text-muted">Total Registrations</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card stats-card text-center">
+                <div class="card-body">
+                    <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                    <h3 class="mb-1">{{ stats.confirmed_registrations }}</h3>
+                    <small class="text-muted">Confirmed</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card stats-card text-center">
+                <div class="card-body">
+                    <i class="fas fa-clock fa-2x text-warning mb-2"></i>
+                    <h3 class="mb-1">{{ stats.pending_registrations }}</h3>
+                    <small class="text-muted">Pending</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card stats-card text-center">
+                <div class="card-body">
+                    <i class="fas fa-percentage fa-2x text-info mb-2"></i>
+                    <h3 class="mb-1">{{ stats.capacity_percentage }}%</h3>
+                    <small class="text-muted">Capacity Filled</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registrations Management -->
+    <div class="card">
+        <div class="card-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-list me-2"></i>Event Registrations
+                    <span class="badge bg-primary ms-2">{{ registrations.count }}</span>
+                </h5>
+                <div class="d-flex gap-2">
+                    <!-- Export Options -->
+                    <div class="dropdown">
+                        <button class="btn btn-outline-secondary dropdown-toggle btn-sm" type="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-download me-1"></i>Export
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#" onclick="exportToCSV()">
+                                <i class="fas fa-file-csv me-2"></i>CSV
+                            </a></li>
+                            <li><a class="dropdown-item" href="#" onclick="window.print()">
+                                <i class="fas fa-print me-2"></i>Print
+                            </a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body">
+            {% if registrations %}
+                <!-- Bulk Actions Form -->
+                <form method="post" id="bulk-action-form" class="mb-3">
+                    {% csrf_token %}
+                    <div class="row align-items-center">
+                        <div class="col-md-4">
+                            <select name="action" class="form-select" required>
+                                <option value="">Select Bulk Action</option>
+                                <option value="confirm">Confirm Selected</option>
+                                <option value="cancel">Cancel Selected</option>
+                                <option value="waitlist">Move to Waitlist</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="submit" class="btn btn-primary" disabled id="bulk-action-btn">
+                                <i class="fas fa-check me-2"></i>Apply to Selected
+                            </button>
+                            <span class="text-muted ms-2" id="selected-count">0 selected</span>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <button type="button" class="btn btn-outline-secondary" onclick="selectAll()">
+                                <i class="fas fa-check-square me-1"></i>Select All
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="deselectAll()">
+                                <i class="fas fa-square me-1"></i>Deselect All
+                            </button>
+                        </div>
+                    </div>
+                    <input type="hidden" name="registration_ids" id="registration_ids">
+                </form>
+
+                <!-- Registrations Table -->
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th width="40">
+                                    <input type="checkbox" class="form-check-input" id="select-all-checkbox">
+                                </th>
+                                <th>Participant</th>
+                                <th>Registration Date</th>
+                                <th>Status</th>
+                                <th>Contact</th>
+                                <th>Special Requirements</th>
+                                <th width="120">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for registration in registrations %}
+                            <tr class="registration-row">
+                                <td>
+                                    <input type="checkbox" class="form-check-input registration-checkbox"
+                                           value="{{ registration.id }}" onchange="updateSelection()">
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="user-avatar me-3">
+                                            <i class="fas fa-user-circle fa-2x text-secondary"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold">{{ registration.user.get_full_name|default:registration.user.username }}</div>
+                                            <small class="text-muted">{{ registration.user.email }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div>{{ registration.registration_date|date:"M d, Y" }}</div>
+                                    <small class="text-muted">{{ registration.registration_date|time:"g:i A" }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge
+                                        {% if registration.status == 'confirmed' %}bg-success
+                                        {% elif registration.status == 'pending' %}bg-warning text-dark
+                                        {% elif registration.status == 'cancelled' %}bg-secondary
+                                        {% elif registration.status == 'waitlisted' %}bg-info
+                                        {% else %}bg-primary{% endif %}">
+                                        {{ registration.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if registration.emergency_contact_name %}
+                                        <div class="small">
+                                            <strong>Emergency:</strong> {{ registration.emergency_contact_name }}<br>
+                                            <i class="fas fa-phone me-1"></i>{{ registration.emergency_contact_phone }}
+                                        </div>
+                                    {% else %}
+                                        <span class="text-muted">No emergency contact</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if registration.special_requirements %}
+                                        <div class="small" title="{{ registration.special_requirements }}">
+                                            {{ registration.special_requirements|truncatechars:50 }}
+                                        </div>
+                                    {% else %}
+                                        <span class="text-muted">None</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        {% if registration.status == 'pending' %}
+                                            <button type="button" class="btn btn-sm btn-success"
+                                                    onclick="updateRegistrationStatus({{ registration.id }}, 'confirmed')">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                        {% endif %}
+                                        {% if registration.status != 'cancelled' %}
+                                            <button type="button" class="btn btn-sm btn-danger"
+                                                    onclick="updateRegistrationStatus({{ registration.id }}, 'cancelled')">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        {% endif %}
+                                        <button type="button" class="btn btn-sm btn-outline-primary"
+                                                data-bs-toggle="modal" data-bs-target="#registrationModal{{ registration.id }}">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <!-- Registration Detail Modal -->
+                            <div class="modal fade" id="registrationModal{{ registration.id }}" tabindex="-1">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Registration Details</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <dl class="row">
+                                                <dt class="col-sm-4">Participant:</dt>
+                                                <dd class="col-sm-8">{{ registration.user.get_full_name|default:registration.user.username }}</dd>
+
+                                                <dt class="col-sm-4">Email:</dt>
+                                                <dd class="col-sm-8">{{ registration.user.email }}</dd>
+
+                                                <dt class="col-sm-4">Registration Date:</dt>
+                                                <dd class="col-sm-8">{{ registration.registration_date|date:"M d, Y g:i A" }}</dd>
+
+                                                <dt class="col-sm-4">Status:</dt>
+                                                <dd class="col-sm-8">
+                                                    <span class="badge
+                                                        {% if registration.status == 'confirmed' %}bg-success
+                                                        {% elif registration.status == 'pending' %}bg-warning text-dark
+                                                        {% elif registration.status == 'cancelled' %}bg-secondary
+                                                        {% else %}bg-primary{% endif %}">
+                                                        {{ registration.get_status_display }}
+                                                    </span>
+                                                </dd>
+
+                                                {% if registration.special_requirements %}
+                                                <dt class="col-sm-4">Special Requirements:</dt>
+                                                <dd class="col-sm-8">{{ registration.special_requirements }}</dd>
+                                                {% endif %}
+
+                                                {% if registration.emergency_contact_name %}
+                                                <dt class="col-sm-4">Emergency Contact:</dt>
+                                                <dd class="col-sm-8">
+                                                    {{ registration.emergency_contact_name }}<br>
+                                                    <i class="fas fa-phone me-1"></i>{{ registration.emergency_contact_phone }}
+                                                </dd>
+                                                {% endif %}
+                                            </dl>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                {% if registrations.has_other_pages %}
+                <nav aria-label="Registrations pagination" class="mt-3">
+                    <ul class="pagination justify-content-center">
+                        {% if registrations.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ registrations.previous_page_number }}">Previous</a>
+                            </li>
+                        {% endif %}
+
+                        {% for num in registrations.paginator.page_range %}
+                            {% if registrations.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+                            {% else %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if registrations.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ registrations.next_page_number }}">Next</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+
+            {% else %}
+                <!-- No Registrations -->
+                <div class="text-center py-5">
+                    <i class="fas fa-users fa-4x text-muted mb-3"></i>
+                    <h5>No Registrations Yet</h5>
+                    <p class="text-muted">No one has registered for this event yet.</p>
+                    <a href="{% url 'events:event_detail' event.slug %}" class="btn btn-primary">
+                        <i class="fas fa-share me-2"></i>Share Event Link
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.stats-card {
+    transition: transform 0.2s ease-in-out;
+    border: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.stats-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.registration-row:hover {
+    background-color: #f8f9fa;
+}
+
+.user-avatar {
+    flex-shrink: 0;
+}
+
+.badge {
+    font-size: 0.75em;
+}
+
+.table th {
+    border-top: none;
+    font-weight: 600;
+}
+
+.btn-group .btn {
+    padding: 0.25rem 0.5rem;
+}
+
+@media (max-width: 768px) {
+    .table-responsive {
+        font-size: 0.875rem;
+    }
+
+    .btn-group {
+        flex-direction: column;
+    }
+
+    .stats-card h3 {
+        font-size: 1.5rem;
+    }
+}
+</style>
+
+<script>
+function updateSelection() {
+    const checkboxes = document.querySelectorAll('.registration-checkbox:checked');
+    const count = checkboxes.length;
+    const bulkActionBtn = document.getElementById('bulk-action-btn');
+    const selectedCount = document.getElementById('selected-count');
+    const registrationIds = document.getElementById('registration_ids');
+
+    selectedCount.textContent = count + ' selected';
+    bulkActionBtn.disabled = count === 0;
+
+    // Update hidden field with selected IDs
+    const ids = Array.from(checkboxes).map(cb => cb.value);
+    registrationIds.value = ids.join(',');
+}
+
+function selectAll() {
+    const checkboxes = document.querySelectorAll('.registration-checkbox');
+    const selectAllCheckbox = document.getElementById('select-all-checkbox');
+
+    checkboxes.forEach(cb => cb.checked = true);
+    selectAllCheckbox.checked = true;
+    updateSelection();
+}
+
+function deselectAll() {
+    const checkboxes = document.querySelectorAll('.registration-checkbox');
+    const selectAllCheckbox = document.getElementById('select-all-checkbox');
+
+    checkboxes.forEach(cb => cb.checked = false);
+    selectAllCheckbox.checked = false;
+    updateSelection();
+}
+
+// Handle select all checkbox
+document.getElementById('select-all-checkbox')?.addEventListener('change', function() {
+    const checkboxes = document.querySelectorAll('.registration-checkbox');
+    checkboxes.forEach(cb => cb.checked = this.checked);
+    updateSelection();
+});
+
+function updateRegistrationStatus(registrationId, status) {
+    if (confirm(`Are you sure you want to ${status} this registration?`)) {
+        fetch(window.location.href, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: `action=${status}&registration_ids=${registrationId}`
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error updating registration: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while updating the registration.');
+        });
+    }
+}
+
+function exportToCSV() {
+    const rows = [['Name', 'Email', 'Registration Date', 'Status', 'Emergency Contact', 'Emergency Phone', 'Special Requirements']];
+
+    document.querySelectorAll('.registration-row').forEach(row => {
+        const cells = row.querySelectorAll('td');
+        const name = cells[1].querySelector('.fw-bold').textContent.trim();
+        const email = cells[1].querySelector('.text-muted').textContent.trim();
+        const regDate = cells[2].querySelector('div').textContent.trim();
+        const status = cells[3].querySelector('.badge').textContent.trim();
+        const emergencyContact = cells[4].textContent.includes('Emergency:') ?
+            cells[4].textContent.split('Emergency:')[1].split('\n')[0].trim() : '';
+        const emergencyPhone = cells[4].textContent.includes('Emergency:') ?
+            cells[4].textContent.split('\n')[1]?.replace(/[^0-9-+()]/g, '').trim() || '' : '';
+        const specialReqs = cells[5].textContent.trim() === 'None' ? '' : cells[5].textContent.trim();
+
+        rows.push([name, email, regDate, status, emergencyContact, emergencyPhone, specialReqs]);
+    });
+
+    const csvContent = rows.map(row => row.map(cell => `"${cell}"`).join(',')).join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `{{ event.title|slugify }}-registrations.csv`;
+    a.click();
+    window.URL.revokeObjectURL(url);
+}
+
+// Handle bulk action form submission
+document.getElementById('bulk-action-form')?.addEventListener('submit', function(e) {
+    const selectedCount = document.querySelectorAll('.registration-checkbox:checked').length;
+    if (selectedCount === 0) {
+        e.preventDefault();
+        alert('Please select at least one registration.');
+        return;
+    }
+
+    const action = document.querySelector('[name="action"]').value;
+    if (!confirm(`Are you sure you want to ${action} ${selectedCount} registration(s)?`)) {
+        e.preventDefault();
+    }
+});
+</script>
+{% endblock %}

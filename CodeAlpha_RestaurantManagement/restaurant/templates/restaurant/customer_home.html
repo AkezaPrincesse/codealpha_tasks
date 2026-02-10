@@ -1,0 +1,453 @@
+{% extends 'restaurant/customer_base.html' %}
+
+{% block title %}Welcome to Our Restaurant{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section text-center text-white py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <h1 class="display-4 fw-bold mb-4">Welcome to Our Restaurant</h1>
+                <p class="lead mb-4">Experience fine dining with our carefully crafted menu and warm hospitality</p>
+                <div class="d-flex gap-3 justify-content-center">
+                    <a href="#menu" class="btn btn-light btn-lg">View Menu</a>
+                    <a href="#reservations" class="btn btn-outline-light btn-lg">Make Reservation</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="container my-5">
+    <div class="row text-center">
+        <div class="col-md-3 mb-4">
+            <div class="stat-item">
+                <i class="fas fa-utensils fa-3x text-primary mb-3"></i>
+                <h3>14+</h3>
+                <p class="text-muted">Menu Items</p>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="stat-item">
+                <i class="fas fa-star fa-3x text-warning mb-3"></i>
+                <h3>4.8</h3>
+                <p class="text-muted">Customer Rating</p>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="stat-item">
+                <i class="fas fa-clock fa-3x text-info mb-3"></i>
+                <h3>15-30</h3>
+                <p class="text-muted">Min Prep Time</p>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="stat-item">
+                <i class="fas fa-users fa-3x text-success mb-3"></i>
+                <h3>{{ available_tables_count }}</h3>
+                <p class="text-muted">Tables Available</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Featured Menu Section -->
+<section id="menu" class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold">Our Featured Menu</h2>
+            <p class="lead text-muted">Discover our chef's special creations</p>
+        </div>
+        
+        <!-- Menu Categories -->
+        <ul class="nav nav-pills justify-content-center mb-4" id="menuTabs">
+            <li class="nav-item">
+                <a class="nav-link active" data-bs-toggle="pill" href="#appetizers">Appetizers</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="pill" href="#main-courses">Main Courses</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="pill" href="#desserts">Desserts</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="pill" href="#beverages">Beverages</a>
+            </li>
+        </ul>
+        
+        <div class="tab-content">
+            {% for category_data in menu_by_category %}
+            <div class="tab-pane fade {% if category_data.category.name == 'Appetizers' %}show active{% endif %}" 
+                 id="{{ category_data.category.name|slugify }}" role="tabpanel">
+                <div class="row">
+                    {% for item in category_data.items %}
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="menu-item-card h-100">
+                            <div class="position-relative">
+                                {% if item.image_url %}
+                                <img src="{{ item.image_url }}" class="card-img-top" alt="{{ item.name }}" style="height: 200px; object-fit: cover;">
+                                {% else %}
+                                <div class="card-img-top d-flex align-items-center justify-content-center bg-light" style="height: 200px;">
+                                    <i class="fas fa-utensils fa-3x text-muted"></i>
+                                </div>
+                                {% endif %}
+                                {% if item.is_available %}
+                                <div class="position-absolute top-0 end-0 m-2">
+                                    <span class="badge bg-success">Available</span>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="card-title mb-1">{{ item.name }}</h6>
+                                    <span class="price-tag">${{ item.price }}</span>
+                                </div>
+                                <p class="card-text text-muted small">{{ item.description|truncatewords:15 }}</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">
+                                        <i class="fas fa-clock me-1"></i>{{ item.preparation_time }} min
+                                    </small>
+                                    {% if item.is_available %}
+                                    <button class="btn btn-sm btn-primary" onclick="addToCart('{{ item.id }}', '{{ item.name }}', '{{ item.price }}')">
+                                        <i class="fas fa-plus"></i> Add
+                                    </button>
+                                    {% else %}
+                                    <button class="btn btn-sm btn-secondary" disabled>
+                                        <i class="fas fa-times"></i> Unavailable
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Available Tables Section -->
+<section id="tables" class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold">Available Tables</h2>
+            <p class="lead text-muted">Choose the perfect table for your dining experience</p>
+        </div>
+        
+        <div class="row">
+            {% for table in tables %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 table-card">
+                    <div class="card-body text-center">
+                        <div class="table-icon mb-3">
+                            <i class="fas fa-table fa-3x text-primary"></i>
+                        </div>
+                        <h5 class="card-title">{{ table.table_number }}</h5>
+                        <p class="card-text">
+                            <span class="badge bg-primary">{{ table.capacity }} Seats</span><br>
+                            <small class="text-muted">{{ table.location|default:"Main Area" }}</small>
+                        </p>
+                        <div class="d-flex justify-content-center gap-2">
+                            <span class="badge bg-success">Available</span>
+                            {% if table.current_reservations > 0 %}
+                            <span class="badge bg-info">{{ table.current_reservations }} reservations today</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="fas fa-table fa-4x text-muted mb-3"></i>
+                    <h4>No tables available at the moment</h4>
+                    <p class="text-muted">Please check back later or make a reservation for a future time</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% if tables %}
+        <div class="text-center mt-4">
+            <p class="text-muted">
+                <i class="fas fa-info-circle me-1"></i>
+                Showing {{ tables|length }} available tables. Tables are automatically assigned based on your party size when making a reservation.
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Reservation Section -->
+<section id="reservations" class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold">Make a Reservation</h2>
+            <p class="lead text-muted">Book your table in advance</p>
+        </div>
+        
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-body">
+                        <form id="reservationForm">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="customerName" class="form-label">Your Name</label>
+                                    <input type="text" class="form-control" id="customerName" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="customerEmail" class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="customerEmail" required>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="customerPhone" class="form-label">Phone</label>
+                                    <input type="tel" class="form-control" id="customerPhone" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="partySize" class="form-label">Party Size</label>
+                                    <select class="form-select" id="partySize" required>
+                                        <option value="">Select size</option>
+                                        <option value="1">1 Person</option>
+                                        <option value="2">2 People</option>
+                                        <option value="3">3 People</option>
+                                        <option value="4">4 People</option>
+                                        <option value="5">5 People</option>
+                                        <option value="6">6 People</option>
+                                        <option value="7">7 People</option>
+                                        <option value="8">8 People</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="reservationDate" class="form-label">Date</label>
+                                    <input type="date" class="form-control" id="reservationDate" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="reservationTime" class="form-label">Preferred Time <span class="text-muted">(Kitchen closes at 10:00 PM)</span></label>
+                                    <select class="form-select" id="reservationTime" required>
+                                        <option value="">Select a time</option>
+                                        <option value="17:00">5:00 PM</option>
+                                        <option value="17:30">5:30 PM</option>
+                                        <option value="18:00">6:00 PM</option>
+                                        <option value="18:30">6:30 PM</option>
+                                        <option value="19:00">7:00 PM</option>
+                                        <option value="19:30">7:30 PM</option>
+                                        <option value="20:00">8:00 PM</option>
+                                        <option value="20:30">8:30 PM</option>
+                                        <option value="21:00">9:00 PM</option>
+                                        <option value="21:30">9:30 PM</option>
+                                    </select>
+                                    <small class="text-muted">Note: Time is for reference only. We'll confirm based on table availability.</small>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="specialRequests" class="form-label">Special Requests</label>
+                                <textarea class="form-control" id="specialRequests" rows="3" placeholder="Any special requests or dietary requirements?"></textarea>
+                            </div>
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary btn-lg">Make Reservation</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Cart Modal -->
+<div class="modal fade" id="cartModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Your Order</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="cartItems"></div>
+                <div class="mt-3 pt-3 border-top">
+                    <div class="d-flex justify-content-between">
+                        <h5>Total:</h5>
+                        <h5 id="cartTotal">$0.00</h5>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Continue Shopping</button>
+                <button type="button" class="btn btn-primary" onclick="checkout()">Checkout</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading indicator -->
+<div class="loading">
+    <i class="fas fa-spinner fa-spin"></i>
+    <p class="mt-2">Processing...</p>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Function to get CSRF token from cookies
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// Shopping cart
+let cart = [];
+
+function addToCart(itemId, itemName, price) {
+    const existingItem = cart.find(item => item.id === itemId);
+    
+    if (existingItem) {
+        existingItem.quantity++;
+    } else {
+        cart.push({
+            id: itemId,
+            name: itemName,
+            price: parseFloat(price),
+            quantity: 1
+        });
+    }
+    
+    updateCartDisplay();
+    showAlert('Item added to cart!', 'success');
+}
+
+function updateCartDisplay() {
+    const cartItemsDiv = document.getElementById('cartItems');
+    const cartTotalDiv = document.getElementById('cartTotal');
+    
+    if (cart.length === 0) {
+        cartItemsDiv.innerHTML = '<p class="text-muted">Your cart is empty</p>';
+        cartTotalDiv.textContent = '$0.00';
+        return;
+    }
+    
+    let html = '';
+    let total = 0;
+    
+    cart.forEach(item => {
+        const itemTotal = item.price * item.quantity;
+        total += itemTotal;
+        
+        html += `
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <div>
+                    <strong>${item.name}</strong>
+                    <br>
+                    <small class="text-muted">$${item.price.toFixed(2)} x ${item.quantity}</small>
+                </div>
+                <div class="d-flex align-items-center">
+                    <button class="btn btn-sm btn-outline-secondary" onclick="updateQuantity('${item.id}', -1)">-</button>
+                    <span class="mx-2">${item.quantity}</span>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="updateQuantity('${item.id}', 1)">+</button>
+                    <span class="ms-3">$${itemTotal.toFixed(2)}</span>
+                </div>
+            </div>
+        `;
+    });
+    
+    cartItemsDiv.innerHTML = html;
+    cartTotalDiv.textContent = `$${total.toFixed(2)}`;
+}
+
+function updateQuantity(itemId, change) {
+    const item = cart.find(item => item.id === itemId);
+    if (item) {
+        item.quantity += change;
+        if (item.quantity <= 0) {
+            cart = cart.filter(item => item.id !== itemId);
+        }
+        updateCartDisplay();
+    }
+}
+
+function checkout() {
+    if (cart.length === 0) {
+        showAlert('Your cart is empty!', 'warning');
+        return;
+    }
+    
+    // In a real app, this would redirect to checkout page
+    showAlert('Checkout functionality coming soon!', 'info');
+}
+
+// Reservation form
+document.getElementById('reservationForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    console.log('Reservation form submitted');
+    
+    const formData = {
+        customer_name: document.getElementById('customerName').value,
+        customer_email: document.getElementById('customerEmail').value,
+        customer_phone: document.getElementById('customerPhone').value,
+        party_size: parseInt(document.getElementById('partySize').value),
+        reservation_date: document.getElementById('reservationDate').value,
+        reservation_time: document.getElementById('reservationTime').value,
+        special_requests: document.getElementById('specialRequests').value
+    };
+    
+    console.log('Form data:', formData);
+    
+    showLoading();
+    
+    fetch('/api/reservations/create/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify(formData)
+    })
+    .then(response => {
+        console.log('Response status:', response.status);
+        if (!response.ok) {
+            return response.json().then(data => {
+                throw new Error(data.error || `HTTP error! status: ${response.status}`);
+            });
+        }
+        return response.json();
+    })
+    .then(data => {
+        console.log('Response data:', data);
+        hideLoading();
+        if (data.error) {
+            showAlert(data.error, 'danger');
+        } else {
+            showAlert('Reservation confirmed! We\'ll see you soon.', 'success');
+            document.getElementById('reservationForm').reset();
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        hideLoading();
+        showAlert('Failed to make reservation: ' + error.message, 'danger');
+    });
+});
+
+// Set minimum date to today
+document.getElementById('reservationDate').min = new Date().toISOString().split('T')[0];
+</script>
+{% endblock %}

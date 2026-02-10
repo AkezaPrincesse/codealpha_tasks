@@ -1,0 +1,229 @@
+{% extends 'jobs/base.html' %}
+
+{% block title %}Post a Job - JobBoard Pro{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero" style="padding: 2rem 0;">
+    <div class="container">
+        <h1>Post a New Job</h1>
+        <p>Find the perfect candidate for your position</p>
+    </div>
+</section>
+
+<!-- Post Job Form -->
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Job Details</h5>
+                    </div>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label">Job Title *</label>
+                                        <input type="text" name="title" class="form-control" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label">Location *</label>
+                                        <input type="text" name="location" class="form-control" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label">Job Type *</label>
+                                        <select name="job_type" class="form-control" required>
+                                            <option value="">Select Type</option>
+                                            <option value="full_time">Full Time</option>
+                                            <option value="part_time">Part Time</option>
+                                            <option value="contract">Contract</option>
+                                            <option value="internship">Internship</option>
+                                            <option value="temporary">Temporary</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label">Experience Level *</label>
+                                        <select name="experience_level" class="form-control" required>
+                                            <option value="">Select Level</option>
+                                            <option value="entry">Entry Level</option>
+                                            <option value="mid">Mid Level</option>
+                                            <option value="senior">Senior Level</option>
+                                            <option value="executive">Executive</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label">Work Type</label>
+                                        <div class="form-check">
+                                            <input type="checkbox" name="is_remote" class="form-check-input"
+                                                id="remote">
+                                            <label class="form-check-label" for="remote">
+                                                Remote Work Available
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label">Salary Range (Min)</label>
+                                        <input type="number" name="salary_min" class="form-control"
+                                            placeholder="e.g., 50000">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label">Salary Range (Max)</label>
+                                        <input type="number" name="salary_max" class="form-control"
+                                            placeholder="e.g., 80000">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label class="form-label">Job Description *</label>
+                                <textarea name="description" class="form-control" rows="5" required
+                                    placeholder="Provide a detailed description of the role, company culture, and what you're looking for in a candidate..."></textarea>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label class="form-label">Requirements *</label>
+                                <textarea name="requirements" class="form-control" rows="4" required
+                                    placeholder="List the required skills, experience, and qualifications..."></textarea>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label class="form-label">Responsibilities</label>
+                                <textarea name="responsibilities" class="form-control" rows="4"
+                                    placeholder="Describe the day-to-day responsibilities and duties..."></textarea>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label class="form-label">Benefits</label>
+                                <textarea name="benefits" class="form-control" rows="3"
+                                    placeholder="Health insurance, 401k, remote work options, etc..."></textarea>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label">Application Deadline</label>
+                                        <input type="date" name="application_deadline" class="form-control">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label">Featured Job</label>
+                                        <div class="form-check">
+                                            <input type="checkbox" name="is_featured" class="form-check-input"
+                                                id="featured">
+                                            <label class="form-check-label" for="featured">
+                                                Feature this job (additional fees may apply)
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <div class="d-flex justify-content-between">
+                                <a href="{% url 'employer_dashboard' %}" class="btn btn-secondary">Cancel</a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-paper-plane"></i> Post Job
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Set minimum date for application deadline to today
+        const deadlineInput = document.querySelector('input[name="application_deadline"]');
+        if (deadlineInput) {
+            const today = new Date().toISOString().split('T')[0];
+            deadlineInput.setAttribute('min', today);
+
+            // Add validation message
+            deadlineInput.addEventListener('change', function () {
+                const selectedDate = new Date(this.value);
+                const currentDate = new Date();
+                currentDate.setHours(0, 0, 0, 0);
+
+                if (selectedDate < currentDate) {
+                    this.setCustomValidity('Application deadline cannot be in the past.');
+                    this.classList.add('is-invalid');
+                    alert('Application deadline cannot be in the past. Please select a future date.');
+                    this.value = '';
+                } else {
+                    this.setCustomValidity('');
+                    this.classList.remove('is-invalid');
+                }
+            });
+        }
+
+        // Form validation
+        const form = document.querySelector('form');
+        form.addEventListener('submit', function (e) {
+            const requiredFields = form.querySelectorAll('[required]');
+            let isValid = true;
+
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    field.classList.add('is-invalid');
+                    isValid = false;
+                } else {
+                    field.classList.remove('is-invalid');
+                }
+            });
+
+            // Validate deadline again on submit
+            if (deadlineInput && deadlineInput.value) {
+                const selectedDate = new Date(deadlineInput.value);
+                const currentDate = new Date();
+                currentDate.setHours(0, 0, 0, 0);
+
+                if (selectedDate < currentDate) {
+                    deadlineInput.classList.add('is-invalid');
+                    isValid = false;
+                    alert('Application deadline cannot be in the past.');
+                }
+            }
+
+            if (!isValid) {
+                e.preventDefault();
+                alert('Please fill in all required fields correctly.');
+            }
+        });
+
+        // Clear validation on input
+        const inputs = form.querySelectorAll('input, textarea, select');
+        inputs.forEach(input => {
+            input.addEventListener('input', function () {
+                this.classList.remove('is-invalid');
+            });
+        });
+    });
+</script>
+{% endblock %}

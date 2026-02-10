@@ -1,0 +1,346 @@
+{% extends 'base.html' %}
+
+{% block title %}Submit Feedback - {{ event.title }} - EventHub{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Event Information Card -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-star me-2"></i>Event Feedback
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h5 class="mb-1">{{ event.title }}</h5>
+                            <p class="text-muted mb-2">{{ event.short_description }}</p>
+                            <div class="event-details">
+                                <p class="mb-1">
+                                    <i class="fas fa-calendar me-2 text-primary"></i>
+                                    <strong>Date:</strong> {{ event.start_date|date:"l, F d, Y" }}
+                                </p>
+                                <p class="mb-1">
+                                    <i class="fas fa-map-marker-alt me-2 text-primary"></i>
+                                    <strong>Venue:</strong> {{ event.venue_name }}
+                                </p>
+                                <p class="mb-0">
+                                    <i class="fas fa-user me-2 text-primary"></i>
+                                    <strong>Organizer:</strong> {{ event.organizer.get_full_name|default:event.organizer.username }}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <span class="badge bg-{{ event.category.color|default:'primary' }} fs-6 px-3 py-2">
+                                {{ event.category.name }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feedback Form Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-comments me-2"></i>Share Your Experience
+                    </h5>
+                    <small class="text-muted">Your feedback helps us improve future events</small>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <!-- Rating Section -->
+                        <div class="mb-4">
+                            <h6 class="border-bottom pb-2">
+                                <i class="fas fa-star me-2 text-warning"></i>Event Ratings
+                            </h6>
+
+                            <div class="row mb-3">
+                                <div class="col-md-4">
+                                    <label for="{{ form.overall_rating.id_for_label }}" class="form-label">
+                                        Overall Experience
+                                    </label>
+                                    {{ form.overall_rating }}
+                                    {% if form.overall_rating.errors %}
+                                        <div class="text-danger small mt-1">{{ form.overall_rating.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="{{ form.venue_rating.id_for_label }}" class="form-label">
+                                        Venue Quality
+                                    </label>
+                                    {{ form.venue_rating }}
+                                    {% if form.venue_rating.errors %}
+                                        <div class="text-danger small mt-1">{{ form.venue_rating.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="{{ form.organization_rating.id_for_label }}" class="form-label">
+                                        Organization
+                                    </label>
+                                    {{ form.organization_rating }}
+                                    {% if form.organization_rating.errors %}
+                                        <div class="text-danger small mt-1">{{ form.organization_rating.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Comments Section -->
+                        <div class="mb-3">
+                            <label for="{{ form.comments.id_for_label }}" class="form-label">
+                                <i class="fas fa-comment-dots me-2"></i>Your Comments
+                            </label>
+                            {{ form.comments }}
+                            {% if form.comments.errors %}
+                                <div class="text-danger small mt-1">{{ form.comments.errors }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">
+                                Tell us what you liked, what could be improved, or any other thoughts about the event
+                            </small>
+                        </div>
+
+                        <!-- Suggestions Section -->
+                        <div class="mb-3">
+                            <label for="{{ form.suggestions.id_for_label }}" class="form-label">
+                                <i class="fas fa-lightbulb me-2"></i>Suggestions for Improvement
+                            </label>
+                            {{ form.suggestions }}
+                            {% if form.suggestions.errors %}
+                                <div class="text-danger small mt-1">{{ form.suggestions.errors }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">
+                                Optional: Any specific suggestions to make future events even better
+                            </small>
+                        </div>
+
+                        <!-- Privacy Setting -->
+                        <div class="mb-4">
+                            <div class="form-check">
+                                {{ form.is_public }}
+                                <label class="form-check-label" for="{{ form.is_public.id_for_label }}">
+                                    <strong>Make my feedback public</strong>
+                                </label>
+                                <small class="form-text text-muted d-block">
+                                    Public feedback helps other attendees make informed decisions about future events
+                                </small>
+                            </div>
+                        </div>
+
+                        <!-- Thank You Message -->
+                        <div class="alert alert-light">
+                            <h6><i class="fas fa-heart me-2 text-danger"></i>Thank You!</h6>
+                            <p class="mb-0 small">
+                                Your feedback is valuable to us and helps event organizers create better experiences.
+                                We appreciate you taking the time to share your thoughts.
+                            </p>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                            <a href="{% url 'events:event_detail' event.slug %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Event
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-paper-plane me-2"></i>Submit Feedback
+                            </button>
+                        </div>
+
+                        <!-- Form Errors -->
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger mt-3" role="alert">
+                                <h6><i class="fas fa-exclamation-triangle me-2"></i>Please correct the following:</h6>
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+
+            <!-- Feedback Guidelines -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Feedback Guidelines
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>What Makes Good Feedback?</h6>
+                            <ul class="small mb-0">
+                                <li>Be specific about what worked well</li>
+                                <li>Provide constructive suggestions</li>
+                                <li>Mention specific aspects (content, venue, timing, etc.)</li>
+                                <li>Be respectful and professional</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Rating Scale</h6>
+                            <ul class="small mb-0">
+                                <li><strong>5 stars:</strong> Excellent - Exceeded expectations</li>
+                                <li><strong>4 stars:</strong> Very Good - Met expectations</li>
+                                <li><strong>3 stars:</strong> Good - Satisfactory experience</li>
+                                <li><strong>2 stars:</strong> Fair - Below expectations</li>
+                                <li><strong>1 star:</strong> Poor - Major improvements needed</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.card-header {
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+}
+
+.event-details p {
+    line-height: 1.6;
+}
+
+.form-label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #28a745;
+    box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+}
+
+.form-check-input:checked {
+    background-color: #28a745;
+    border-color: #28a745;
+}
+
+.text-danger.small {
+    font-size: 0.875em;
+    margin-top: 0.25rem;
+}
+
+.form-text.text-muted {
+    font-size: 0.875em;
+}
+
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+.btn-lg {
+    padding: 0.75rem 2rem;
+}
+
+.alert {
+    border-radius: 8px;
+}
+
+.badge {
+    font-size: 0.875em;
+}
+
+/* Star rating visual enhancement */
+select[name*="rating"] option {
+    background-color: #fff;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .d-flex.justify-content-between {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .d-flex.justify-content-between > button {
+        width: 100%;
+    }
+
+    .event-details {
+        margin-top: 1rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-focus first form field
+    const firstSelect = document.querySelector('form select');
+    if (firstSelect) {
+        firstSelect.focus();
+    }
+
+    // Add visual feedback for ratings
+    const ratingSelects = document.querySelectorAll('select[name*="rating"]');
+    ratingSelects.forEach(select => {
+        select.addEventListener('change', function() {
+            const value = parseInt(this.value);
+            this.className = this.className.replace(/border-(success|warning|danger)/, '');
+
+            if (value >= 4) {
+                this.classList.add('border-success');
+            } else if (value === 3) {
+                this.classList.add('border-warning');
+            } else if (value > 0) {
+                this.classList.add('border-danger');
+            }
+        });
+    });
+
+    // Character count for comments
+    const commentsField = document.getElementById('{{ form.comments.id_for_label }}');
+    if (commentsField) {
+        const maxLength = 1000;
+        const counter = document.createElement('small');
+        counter.className = 'form-text text-muted';
+        counter.style.float = 'right';
+        counter.style.marginTop = '0.25rem';
+
+        function updateCounter() {
+            const remaining = maxLength - commentsField.value.length;
+            counter.textContent = remaining + ' characters remaining';
+            counter.style.color = remaining < 100 ? '#dc3545' : '#6c757d';
+        }
+
+        commentsField.addEventListener('input', updateCounter);
+        commentsField.parentElement.appendChild(counter);
+        updateCounter();
+    }
+
+    // Form validation
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+        const requiredRating = document.querySelector('[name="overall_rating"]');
+        const requiredComments = document.querySelector('[name="comments"]');
+
+        if (!requiredRating.value) {
+            e.preventDefault();
+            alert('Please provide an overall rating for the event.');
+            requiredRating.focus();
+            return;
+        }
+
+        if (!requiredComments.value.trim()) {
+            e.preventDefault();
+            alert('Please share your comments about the event.');
+            requiredComments.focus();
+            return;
+        }
+    });
+});
+</script>
+{% endblock %}

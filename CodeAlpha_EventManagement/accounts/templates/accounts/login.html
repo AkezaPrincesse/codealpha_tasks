@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - EventHub{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card">
+                <div class="card-header text-center">
+                    <h3><i class="fas fa-sign-in-alt me-2"></i>Welcome Back</h3>
+                    <p class="text-muted mb-0">Sign in to your EventHub account</p>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" class="form-control" name="username" id="username" placeholder="Enter your username" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" name="password" id="password" placeholder="Enter your password" required>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" value="" id="rememberMe">
+                                <label class="form-check-label" for="rememberMe">
+                                    Remember me
+                                </label>
+                            </div>
+                            <a href="{% url 'accounts:password_reset' %}" class="text-decoration-none">
+                                <small>Forgot password?</small>
+                            </a>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-gradient-primary btn-lg">
+                                <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <div class="divider-text">
+                            <span class="bg-white px-3 text-muted">Or</span>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-3">
+                        <p class="mb-0">Demo Accounts:</p>
+                        <div class="d-flex flex-wrap justify-content-center gap-2 mt-2">
+                            <button class="btn btn-outline-primary btn-sm demo-login" data-username="admin" data-password="testpass123">
+                                <i class="fas fa-user-shield me-1"></i>Admin
+                            </button>
+                            <button class="btn btn-outline-success btn-sm demo-login" data-username="john_organizer" data-password="testpass123">
+                                <i class="fas fa-star me-1"></i>Organizer
+                            </button>
+                            <button class="btn btn-outline-info btn-sm demo-login" data-username="mike_attendee" data-password="testpass123">
+                                <i class="fas fa-user me-1"></i>Attendee
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer text-center">
+                    <p class="mb-0">Don't have an account?
+                        <a href="{% url 'accounts:register' %}" class="text-decoration-none">
+                            <i class="fas fa-user-plus me-1"></i>Register here
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.divider-text {
+    position: relative;
+}
+
+.divider-text:before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: #dee2e6;
+}
+
+.demo-login {
+    font-size: 0.8rem;
+}
+</style>
+
+<script>
+// Demo login functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const demoButtons = document.querySelectorAll('.demo-login');
+    demoButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const username = this.getAttribute('data-username');
+            const password = this.getAttribute('data-password');
+
+            document.getElementById('username').value = username;
+            document.getElementById('password').value = password;
+
+            // Optional: Auto-submit the form
+            // document.querySelector('form').submit();
+        });
+    });
+});
+</script>
+{% endblock %}

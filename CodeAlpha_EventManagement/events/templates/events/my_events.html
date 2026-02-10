@@ -1,0 +1,355 @@
+{% extends 'base.html' %}
+
+{% block title %}My Events - EventHub{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2><i class="fas fa-calendar-check me-2"></i>My Events</h2>
+                    <p class="text-muted mb-0">Manage your event registrations and organized events</p>
+                </div>
+                {% if user.profile.is_organizer %}
+                <div>
+                    <a href="{% url 'events:create_event' %}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Create New Event
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Registered Events -->
+        <div class="{% if organized_events %}col-lg-6{% else %}col-12{% endif %} mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-ticket-alt me-2 text-primary"></i>Events I'm Attending
+                        <span class="badge bg-primary ms-2">{{ registrations.count }}</span>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if registrations %}
+                        <div class="list-group list-group-flush">
+                            {% for registration in registrations %}
+                            <div class="list-group-item border-0 px-0">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-1">
+                                            <a href="{% url 'events:event_detail' registration.event.slug %}"
+                                               class="text-decoration-none">
+                                                {{ registration.event.title }}
+                                            </a>
+                                        </h6>
+                                        <p class="mb-1 text-muted small">
+                                            <i class="fas fa-calendar me-1"></i>
+                                            {{ registration.event.start_date|date:"M d, Y" }}
+                                            <span class="ms-3">
+                                                <i class="fas fa-clock me-1"></i>
+                                                {{ registration.event.start_time|time:"g:i A" }}
+                                            </span>
+                                        </p>
+                                        <p class="mb-1 text-muted small">
+                                            <i class="fas fa-map-marker-alt me-1"></i>
+                                            {{ registration.event.venue_name }}
+                                        </p>
+                                        <p class="mb-0 text-muted small">
+                                            <i class="fas fa-user-clock me-1"></i>
+                                            Registered {{ registration.registration_date|timesince }} ago
+                                        </p>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge mb-2
+                                            {% if registration.status == 'confirmed' %}bg-success
+                                            {% elif registration.status == 'pending' %}bg-warning text-dark
+                                            {% elif registration.status == 'cancelled' %}bg-secondary
+                                            {% else %}bg-info{% endif %}">
+                                            {{ registration.get_status_display }}
+                                        </span>
+                                        <div class="btn-group-vertical" role="group">
+                                            <a href="{% url 'events:event_detail' registration.event.slug %}"
+                                               class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye me-1"></i>View
+                                            </a>
+                                            {% if registration.status != 'cancelled' and registration.event.start_datetime > now %}
+                                            <a href="{% url 'events:cancel_registration' registration.event.slug %}"
+                                               class="btn btn-sm btn-outline-danger"
+                                               onclick="return confirm('Are you sure you want to cancel your registration?')">
+                                                <i class="fas fa-times me-1"></i>Cancel
+                                            </a>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Pagination for registrations if needed -->
+                        {% if registrations.has_other_pages %}
+                        <nav aria-label="Registrations pagination" class="mt-3">
+                            <ul class="pagination pagination-sm justify-content-center">
+                                {% if registrations.has_previous %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ registrations.previous_page_number }}">Previous</a>
+                                    </li>
+                                {% endif %}
+
+                                {% for num in registrations.paginator.page_range %}
+                                    {% if registrations.number == num %}
+                                        <li class="page-item active">
+                                            <span class="page-link">{{ num }}</span>
+                                        </li>
+                                    {% else %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+
+                                {% if registrations.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ registrations.next_page_number }}">Next</a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-calendar-times fa-4x text-muted mb-3"></i>
+                            <h5>No Event Registrations</h5>
+                            <p class="text-muted">You haven't registered for any events yet.</p>
+                            <a href="{% url 'events:event_list' %}" class="btn btn-primary">
+                                <i class="fas fa-search me-2"></i>Browse Events
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Organized Events (only for organizers) -->
+        {% if user.profile.is_organizer %}
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-star me-2 text-success"></i>Events I'm Organizing
+                        <span class="badge bg-success ms-2">{{ organized_events.count }}</span>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if organized_events %}
+                        <div class="list-group list-group-flush">
+                            {% for event in organized_events %}
+                            <div class="list-group-item border-0 px-0">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-1">
+                                            <a href="{% url 'events:event_detail' event.slug %}"
+                                               class="text-decoration-none">
+                                                {{ event.title }}
+                                            </a>
+                                            {% if event.is_featured %}
+                                                <span class="badge bg-warning text-dark ms-1">Featured</span>
+                                            {% endif %}
+                                        </h6>
+                                        <p class="mb-1 text-muted small">
+                                            <i class="fas fa-calendar me-1"></i>
+                                            {{ event.start_date|date:"M d, Y" }}
+                                            <span class="ms-3">
+                                                <i class="fas fa-users me-1"></i>
+                                                {{ event.registrations.count }}/{{ event.max_capacity }} registered
+                                            </span>
+                                        </p>
+                                        <p class="mb-1 text-muted small">
+                                            <i class="fas fa-map-marker-alt me-1"></i>
+                                            {{ event.venue_name }}
+                                        </p>
+                                        <p class="mb-0 text-muted small">
+                                            <i class="fas fa-clock me-1"></i>
+                                            Created {{ event.created_at|timesince }} ago
+                                        </p>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge mb-2
+                                            {% if event.status == 'published' %}bg-success
+                                            {% elif event.status == 'draft' %}bg-secondary
+                                            {% else %}bg-warning text-dark{% endif %}">
+                                            {{ event.get_status_display }}
+                                        </span>
+                                        <div class="btn-group-vertical" role="group">
+                                            <a href="{% url 'events:event_detail' event.slug %}"
+                                               class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye me-1"></i>View
+                                            </a>
+                                            <a href="{% url 'events:edit_event' event.slug %}"
+                                               class="btn btn-sm btn-outline-secondary">
+                                                <i class="fas fa-edit me-1"></i>Edit
+                                            </a>
+                                            <a href="{% url 'events:manage_registrations' event.slug %}"
+                                               class="btn btn-sm btn-outline-info">
+                                                <i class="fas fa-users me-1"></i>Manage
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-plus-circle fa-4x text-muted mb-3"></i>
+                            <h5>No Events Created</h5>
+                            <p class="text-muted">You haven't created any events yet.</p>
+                            <a href="{% url 'events:create_event' %}" class="btn btn-success">
+                                <i class="fas fa-plus me-2"></i>Create Your First Event
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Quick Stats Row -->
+    <div class="row mt-4">
+        <div class="col-md-3 mb-3">
+            <div class="card text-center stats-card">
+                <div class="card-body">
+                    <i class="fas fa-calendar-check fa-2x text-primary mb-2"></i>
+                    <h4 class="mb-1">{{ registrations.count }}</h4>
+                    <small class="text-muted">Total Registrations</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center stats-card">
+                <div class="card-body">
+                    <i class="fas fa-clock fa-2x text-info mb-2"></i>
+                    <h4 class="mb-1">{{ registrations|length }}</h4>
+                    <small class="text-muted">Upcoming Events</small>
+                </div>
+            </div>
+        </div>
+        {% if user.profile.is_organizer %}
+        <div class="col-md-3 mb-3">
+            <div class="card text-center stats-card">
+                <div class="card-body">
+                    <i class="fas fa-star fa-2x text-success mb-2"></i>
+                    <h4 class="mb-1">{{ organized_events.count }}</h4>
+                    <small class="text-muted">Events Created</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center stats-card">
+                <div class="card-body">
+                    <i class="fas fa-users fa-2x text-warning mb-2"></i>
+                    <h4 class="mb-1">
+                        {% for event in organized_events %}
+                            {{ event.registrations.count|add:0 }}
+                        {% empty %}
+                            0
+                        {% endfor %}
+                    </h4>
+                    <small class="text-muted">Total Attendees</small>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-md-6 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-star fa-3x text-warning mb-3"></i>
+                    <h5>Become an Organizer</h5>
+                    <p class="text-muted mb-3">Create and manage your own events!</p>
+                    <a href="{% url 'accounts:become_organizer' %}" class="btn btn-warning">
+                        <i class="fas fa-star me-2"></i>Get Started
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.stats-card {
+    transition: transform 0.2s ease-in-out;
+    border: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.stats-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.card {
+    border-radius: 10px;
+    border: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.list-group-item {
+    border: none;
+    border-bottom: 1px solid #dee2e6;
+    padding: 1rem 0;
+}
+
+.list-group-item:last-child {
+    border-bottom: none;
+}
+
+.badge {
+    font-size: 0.75em;
+}
+
+.btn-group-vertical .btn {
+    border-radius: 4px;
+    margin-bottom: 2px;
+}
+
+.btn-group-vertical .btn:last-child {
+    margin-bottom: 0;
+}
+
+.card-header {
+    background-color: #f8f9fa !important;
+    border-bottom: 1px solid #dee2e6;
+}
+
+@media (max-width: 768px) {
+    .d-flex.justify-content-between {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .d-flex.justify-content-between .btn {
+        margin-top: 1rem;
+    }
+
+    .btn-group-vertical {
+        flex-direction: row;
+        justify-content: center;
+    }
+
+    .btn-group-vertical .btn {
+        margin-bottom: 0;
+        margin-right: 2px;
+    }
+
+    .btn-group-vertical .btn:last-child {
+        margin-right: 0;
+    }
+}
+</style>
+{% endblock %}

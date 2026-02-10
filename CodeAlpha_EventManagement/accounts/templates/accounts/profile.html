@@ -1,0 +1,234 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile - EventHub{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <!-- Profile Header -->
+        <div class="col-12">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-2 text-center">
+                            <div class="profile-avatar">
+                                <i class="fas fa-user-circle fa-5x text-primary"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <h2 class="mb-1">{{ user.get_full_name|default:user.username }}</h2>
+                            <p class="text-muted mb-2">
+                                <i class="fas fa-envelope me-2"></i>{{ user.email }}
+                            </p>
+                            {% if profile.is_organizer %}
+                                <span class="badge bg-success mb-2">
+                                    <i class="fas fa-star me-1"></i>Event Organizer
+                                </span>
+                            {% endif %}
+                            {% if user.is_staff %}
+                                <span class="badge bg-warning text-dark mb-2">
+                                    <i class="fas fa-shield-alt me-1"></i>Staff
+                                </span>
+                            {% endif %}
+                            {% if profile.company %}
+                                <p class="mb-0">
+                                    <i class="fas fa-building me-2"></i>{{ profile.company }}
+                                </p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-2 text-end">
+                            <a href="{% url 'accounts:profile_edit' %}" class="btn btn-outline-primary">
+                                <i class="fas fa-edit me-2"></i>Edit Profile
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="col-md-4 mb-4">
+            <div class="card stats-card text-center">
+                <div class="card-body">
+                    <i class="fas fa-calendar-check fa-3x text-primary mb-3"></i>
+                    <h3 class="mb-1">{{ events_attended }}</h3>
+                    <p class="text-muted mb-0">Events Attended</p>
+                </div>
+            </div>
+        </div>
+
+        {% if profile.is_organizer %}
+        <div class="col-md-4 mb-4">
+            <div class="card stats-card text-center">
+                <div class="card-body">
+                    <i class="fas fa-star fa-3x text-success mb-3"></i>
+                    <h3 class="mb-1">{{ events_organized }}</h3>
+                    <p class="text-muted mb-0">Events Organized</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="col-md-4 mb-4">
+            <div class="card stats-card text-center">
+                <div class="card-body">
+                    <i class="fas fa-clock fa-3x text-info mb-3"></i>
+                    <h3 class="mb-1">{{ user.date_joined|date:"M Y" }}</h3>
+                    <p class="text-muted mb-0">Member Since</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history me-2"></i>Recent Event Registrations
+                    </h5>
+                    <a href="{% url 'events:my_events' %}" class="btn btn-sm btn-outline-primary">
+                        View All
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if recent_registrations %}
+                        <div class="list-group list-group-flush">
+                            {% for registration in recent_registrations %}
+                            <div class="list-group-item d-flex justify-content-between align-items-start">
+                                <div class="ms-2 me-auto">
+                                    <div class="fw-bold">{{ registration.event.title }}</div>
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar me-1"></i>{{ registration.event.start_date|date:"M d, Y" }}
+                                        <span class="ms-3">
+                                            <i class="fas fa-clock me-1"></i>Registered {{ registration.registration_date|timesince }} ago
+                                        </span>
+                                    </small>
+                                </div>
+                                <span class="badge bg-{% if registration.status == 'confirmed' %}success{% elif registration.status == 'pending' %}warning{% else %}secondary{% endif %} rounded-pill">
+                                    {{ registration.get_status_display }}
+                                </span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                            <h6>No Recent Registrations</h6>
+                            <p class="text-muted">You haven't registered for any events yet.</p>
+                            <a href="{% url 'events:event_list' %}" class="btn btn-primary">
+                                <i class="fas fa-search me-2"></i>Browse Events
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Account Actions -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-cog me-2"></i>Account Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if not profile.is_organizer %}
+                        <a href="{% url 'accounts:become_organizer' %}" class="btn btn-success">
+                            <i class="fas fa-star me-2"></i>Become Organizer
+                        </a>
+                        {% endif %}
+
+                        {% if profile.is_organizer %}
+                        <a href="{% url 'events:create_event' %}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Create Event
+                        </a>
+                        {% endif %}
+
+                        <a href="{% url 'accounts:password_change' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-key me-2"></i>Change Password
+                        </a>
+
+                        <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline-info">
+                            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Info -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Profile Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-2">
+                        <div class="col-sm-5"><strong>Username:</strong></div>
+                        <div class="col-sm-7">{{ user.username }}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-sm-5"><strong>Email:</strong></div>
+                        <div class="col-sm-7">{{ user.email }}</div>
+                    </div>
+                    {% if profile.phone %}
+                    <div class="row mb-2">
+                        <div class="col-sm-5"><strong>Phone:</strong></div>
+                        <div class="col-sm-7">{{ profile.phone }}</div>
+                    </div>
+                    {% endif %}
+                    {% if profile.company %}
+                    <div class="row mb-2">
+                        <div class="col-sm-5"><strong>Company:</strong></div>
+                        <div class="col-sm-7">{{ profile.company }}</div>
+                    </div>
+                    {% endif %}
+                    <div class="row mb-2">
+                        <div class="col-sm-5"><strong>Member Since:</strong></div>
+                        <div class="col-sm-7">{{ user.date_joined|date:"M d, Y" }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.stats-card {
+    transition: transform 0.2s ease-in-out;
+    border: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.stats-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.profile-avatar {
+    position: relative;
+}
+
+.card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.list-group-item {
+    border: none;
+    border-bottom: 1px solid #dee2e6;
+    padding: 1rem 0;
+}
+
+.list-group-item:last-child {
+    border-bottom: none;
+}
+
+.badge {
+    font-size: 0.75em;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}Become an Organizer - EventHub{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-header text-center bg-gradient-primary text-white">
+                    <h3><i class="fas fa-star me-2"></i>Become an Event Organizer</h3>
+                    <p class="mb-0">Join our community of event creators</p>
+                </div>
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-users fa-4x text-primary mb-3"></i>
+                        <h4>Ready to Create Amazing Events?</h4>
+                        <p class="text-muted">Transform your ideas into memorable experiences that bring people together.</p>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="feature-item text-center p-3">
+                                <i class="fas fa-calendar-plus fa-2x text-success mb-3"></i>
+                                <h6>Create Events</h6>
+                                <p class="small text-muted">Design and publish your own events with our easy-to-use tools.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="feature-item text-center p-3">
+                                <i class="fas fa-chart-line fa-2x text-info mb-3"></i>
+                                <h6>Track Performance</h6>
+                                <p class="small text-muted">Monitor registrations, attendance, and event analytics.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="feature-item text-center p-3">
+                                <i class="fas fa-ticket-alt fa-2x text-warning mb-3"></i>
+                                <h6>Manage Tickets</h6>
+                                <p class="small text-muted">Set up ticketing, pricing, and registration management.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="feature-item text-center p-3">
+                                <i class="fas fa-bullhorn fa-2x text-danger mb-3"></i>
+                                <h6>Promote Events</h6>
+                                <p class="small text-muted">Reach your audience with built-in promotional tools.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info" role="alert">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Quick Approval:</strong> Your organizer status will be activated immediately after confirmation for demo purposes. In production, this would require admin review.
+                    </div>
+
+                    <form method="post" class="text-center">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <h5>Ready to get started?</h5>
+                            <p class="text-muted">Click the button below to become an event organizer and start creating amazing events!</p>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                            <button type="submit" class="btn btn-gradient-primary btn-lg px-5">
+                                <i class="fas fa-star me-2"></i>Yes, Make Me an Organizer!
+                            </button>
+                            <a href="{% url 'events:home' %}" class="btn btn-outline-secondary btn-lg px-5">
+                                <i class="fas fa-arrow-left me-2"></i>Maybe Later
+                            </a>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer text-center bg-light">
+                    <small class="text-muted">
+                        <i class="fas fa-shield-alt me-1"></i>
+                        Your account security and privacy are our top priorities
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.feature-item {
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+.feature-item:hover {
+    background-color: #f8f9fa;
+    transform: translateY(-2px);
+}
+
+.bg-gradient-primary {
+    background: linear-gradient(45deg, #007bff, #0056b3);
+}
+
+.btn-gradient-primary {
+    background: linear-gradient(45deg, #007bff, #0056b3);
+    border: none;
+    color: white;
+    transition: all 0.3s ease;
+}
+
+.btn-gradient-primary:hover {
+    background: linear-gradient(45deg, #0056b3, #004085);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0,123,255,0.3);
+    color: white;
+}
+
+.card {
+    border: none;
+    border-radius: 15px;
+}
+
+.card-header {
+    border-top-left-radius: 15px;
+    border-top-right-radius: 15px;
+}
+</style>
+{% endblock %}

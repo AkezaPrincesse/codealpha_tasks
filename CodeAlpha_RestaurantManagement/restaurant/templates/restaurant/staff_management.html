@@ -1,0 +1,448 @@
+{% extends 'restaurant/admin_base.html' %}
+
+{% block title %}Staff Management - Restaurant Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Staff Management</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addStaffModal">
+            <i class="fas fa-user-plus me-2"></i>Add New Staff
+        </button>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="stats-card">
+            <i class="fas fa-users"></i>
+            <h3>{{ total_staff }}</h3>
+            <p class="text-muted">Total Staff</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stats-card">
+            <i class="fas fa-user-tie" style="color: var(--success-color);"></i>
+            <h3>{{ total_regular_staff }}</h3>
+            <p class="text-muted">Regular Staff</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stats-card">
+            <i class="fas fa-user-shield" style="color: var(--primary-color);"></i>
+            <h3>{{ total_admin_users }}</h3>
+            <p class="text-muted">Admin Users</p>
+        </div>
+    </div>
+</div>
+
+<!-- Staff Users Table -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Staff Users</h5>
+                <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-secondary active" onclick="filterStaff('all')">All</button>
+                    <button class="btn btn-outline-success" onclick="filterStaff('regular')">Regular Staff</button>
+                    <button class="btn btn-outline-primary" onclick="filterStaff('admin')">Admin Users</button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover" id="staffTable">
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>First Name</th>
+                                <th>Last Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in staff_users %}
+                            <tr class="staff-row" data-role="{% if user.is_superuser %}admin{% else %}regular{% endif %}">
+                                <td>
+                                    <strong>{{ user.username }}</strong>
+                                    {% if user.is_active %}
+                                        <span class="badge bg-success ms-2">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary ms-2">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ user.first_name|default:"-" }}</td>
+                                <td>{{ user.last_name|default:"-" }}</td>
+                                <td>{{ user.email|default:"-" }}</td>
+                                <td>
+                                    <span class="badge 
+                                        {% if user.is_superuser %}bg-primary
+                                        {% else %}bg-info
+                                        {% endif %}">
+                                        {% if user.is_superuser %}Administrator
+                                        {% else %}Staff
+                                        {% endif %}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if user.is_active %}
+                                        <span class="text-success">Active</span>
+                                    {% else %}
+                                        <span class="text-danger">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <button class="btn btn-sm btn-outline-primary" data-user-id="{{ user.id }}" onclick="editStaff({{ user.id }})">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        {% if user.is_active %}
+                                            <button class="btn btn-sm btn-outline-warning" onclick="toggleStaffStatus({{ user.id }}, false)">
+                                                <i class="fas fa-user-slash"></i>
+                                            </button>
+                                        {% else %}
+                                            <button class="btn btn-sm btn-outline-success" onclick="toggleStaffStatus({{ user.id }}, true)">
+                                                <i class="fas fa-user-check"></i>
+                                            </button>
+                                        {% endif %}
+                                        <button class="btn btn-sm btn-outline-danger" onclick="deleteStaff({{ user.id }}, '{{ user.username }}')">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Staff Modal -->
+<div class="modal fade" id="addStaffModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add New Staff Member</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addStaffForm">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="username" class="form-label">Username *</label>
+                            <input type="text" class="form-control" id="username" name="username" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">Email *</label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="first_name" class="form-label">First Name</label>
+                            <input type="text" class="form-control" id="first_name" name="first_name">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="last_name" class="form-label">Last Name</label>
+                            <input type="text" class="form-control" id="last_name" name="last_name">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="password" class="form-label">Password *</label>
+                            <input type="password" class="form-control" id="password" name="password" required>
+                            <div class="form-text">Leave blank to auto-generate</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="role" class="form-label">Role *</label>
+                            <select class="form-control" id="role" name="role" required>
+                                <option value="">Select Role</option>
+                                <option value="staff">Staff</option>
+                                <option value="admin">Administrator</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>Add Staff Member
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Staff Modal -->
+<div class="modal fade" id="editStaffModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Staff Member</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editStaffForm">
+                <div class="modal-body">
+                    <input type="hidden" id="editUserId" name="user_id">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="edit_username" class="form-label">Username *</label>
+                            <input type="text" class="form-control" id="edit_username" name="username" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="edit_email" class="form-label">Email *</label>
+                            <input type="email" class="form-control" id="edit_email" name="email" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="edit_first_name" class="form-label">First Name</label>
+                            <input type="text" class="form-control" id="edit_first_name" name="first_name">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="edit_last_name" class="form-label">Last Name</label>
+                            <input type="text" class="form-control" id="edit_last_name" name="last_name">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="edit_password" class="form-label">New Password</label>
+                            <input type="password" class="form-control" id="edit_password" name="password">
+                            <div class="form-text">Leave blank to keep current password</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="edit_role" class="form-label">Role *</label>
+                            <select class="form-control" id="edit_role" name="role" required>
+                                <option value="staff">Staff</option>
+                                <option value="admin">Administrator</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="edit_is_active" class="form-label">Status</label>
+                            <select class="form-control" id="edit_is_active" name="is_active">
+                                <option value="true">Active</option>
+                                <option value="false">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>Update Staff Member
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Filter staff users
+function filterStaff(role) {
+    const rows = document.querySelectorAll('.staff-row');
+    const buttons = document.querySelectorAll('.btn-group .btn');
+    
+    // Update button states
+    buttons.forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    // Filter rows
+    rows.forEach(row => {
+        if (role === 'all') {
+            row.style.display = '';
+        } else {
+            row.style.display = row.dataset.role === role ? '' : 'none';
+        }
+    });
+}
+
+// Edit staff member
+function editStaff(userId) {
+    // Find user data from table
+    const row = document.querySelector(`[data-user-id="${userId}"]`).closest('tr');
+    const cells = row.querySelectorAll('td');
+    
+    // Populate form with current data
+    document.getElementById('editUserId').value = userId;
+    document.getElementById('edit_username').value = cells[0].textContent.trim();
+    document.getElementById('edit_email').value = cells[3].textContent.trim();
+    document.getElementById('edit_first_name').value = cells[1].textContent.trim();
+    document.getElementById('edit_last_name').value = cells[2].textContent.trim();
+    
+    // Set role based on badge
+    const roleBadge = cells[4].textContent.trim();
+    document.getElementById('edit_role').value = roleBadge.includes('Administrator') ? 'admin' : 'staff';
+    
+    // Set status
+    const statusBadge = cells[5].textContent.trim();
+    document.getElementById('edit_is_active').value = statusBadge.includes('Active') ? 'true' : 'false';
+    
+    const modal = new bootstrap.Modal(document.getElementById('editStaffModal'));
+    modal.show();
+}
+
+// Toggle staff status
+function toggleStaffStatus(userId, activate) {
+    const action = activate ? 'activate' : 'deactivate';
+    const confirmMessage = activate ? 'Activate this staff member?' : 'Deactivate this staff member?';
+    
+    if (confirm(confirmMessage)) {
+        showLoading();
+        
+        fetch(`/api/admin/staff/${userId}/toggle-status/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({
+                is_active: activate
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            hideLoading();
+            if (data.error) {
+                showAlert(data.error, 'danger');
+            } else {
+                showAlert(data.success, 'success');
+                location.reload();
+            }
+        })
+        .catch(error => {
+            hideLoading();
+            showAlert('Failed to update staff status', 'danger');
+        });
+    }
+}
+
+// Delete staff member
+function deleteStaff(userId, username) {
+    if (confirm(`Are you sure you want to delete staff member "${username}"? This action cannot be undone.`)) {
+        showLoading();
+        
+        fetch(`/api/admin/staff/${userId}/delete/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            hideLoading();
+            if (data.error) {
+                showAlert(data.error, 'danger');
+            } else {
+                showAlert(data.success, 'success');
+                location.reload();
+            }
+        })
+        .catch(error => {
+            hideLoading();
+            showAlert('Failed to delete staff member', 'danger');
+        });
+    }
+}
+
+// Handle add staff form submission
+document.getElementById('addStaffForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(e.target);
+    
+    showLoading();
+    
+    fetch('/api/admin/staff/add/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        hideLoading();
+        if (data.error) {
+            showAlert(data.error, 'danger');
+        } else {
+            showAlert(data.success, 'success');
+            bootstrap.Modal.getInstance(document.getElementById('addStaffModal')).hide();
+            e.target.reset();
+            location.reload();
+        }
+    })
+    .catch(error => {
+        hideLoading();
+        showAlert('Failed to add staff member', 'danger');
+    });
+});
+
+// Handle edit staff form submission
+document.getElementById('editStaffForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(e.target);
+    const userId = formData.get('user_id');
+    
+    showLoading();
+    
+    fetch(`/api/admin/staff/${userId}/edit/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        hideLoading();
+        if (data.error) {
+            showAlert(data.error, 'danger');
+        } else {
+            showAlert(data.success, 'success');
+            bootstrap.Modal.getInstance(document.getElementById('editStaffModal')).hide();
+            location.reload();
+        }
+    })
+    .catch(error => {
+        hideLoading();
+        showAlert('Failed to update staff member', 'danger');
+    });
+});
+
+// Get CSRF token
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// Initialize filters
+document.addEventListener('DOMContentLoaded', function() {
+    // Set initial filter state
+    document.querySelector('.btn-outline-secondary').classList.add('active');
+});
+</script>
+{% endblock %}

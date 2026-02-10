@@ -1,0 +1,390 @@
+{% extends 'restaurant/admin_base.html' %}
+
+{% block title %}Reservations - Restaurant Management{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Reservations</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group btn-group-sm me-2">
+            <a href="?status=" class="btn {% if not current_status %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                All
+            </a>
+            <a href="?status=PENDING" class="btn {% if current_status == 'PENDING' %}btn-warning{% else %}btn-outline-warning{% endif %}">
+                Pending
+            </a>
+            <a href="?status=CONFIRMED" class="btn {% if current_status == 'CONFIRMED' %}btn-success{% else %}btn-outline-success{% endif %}">
+                Confirmed
+            </a>
+            <a href="?status=COMPLETED" class="btn {% if current_status == 'COMPLETED' %}btn-secondary{% else %}btn-outline-secondary{% endif %}">
+                Completed
+            </a>
+            <a href="?status=CANCELLED" class="btn {% if current_status == 'CANCELLED' %}btn-danger{% else %}btn-outline-danger{% endif %}">
+                Cancelled
+            </a>
+        </div>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createReservationModal">
+            <i class="fas fa-plus me-2"></i>New Reservation
+        </button>
+    </div>
+</div>
+
+<!-- Date Filter -->
+<div class="row mb-3">
+    <div class="col-md-4">
+        <form method="get" class="d-flex">
+            <input type="date" name="date" class="form-control me-2" value="{{ current_date }}">
+            <button type="submit" class="btn btn-outline-secondary">Filter by Date</button>
+            {% if current_date %}
+            <a href="?status={{ current_status }}" class="btn btn-outline-secondary ms-2">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    {% if current_status %}
+                        {{ current_status|title }} Reservations
+                    {% else %}
+                        All Reservations
+                    {% endif %}
+                    <span class="badge bg-light text-dark ms-2">{{ reservations|length }}</span>
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if reservations %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Customer</th>
+                                    <th>Contact</th>
+                                    <th>Party Size</th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Table</th>
+                                    <th>Status</th>
+                                    <th>Special Requests</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for reservation in reservations %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ reservation.customer_name }}</strong>
+                                    </td>
+                                    <td>
+                                        <div class="small">
+                                            <div>{{ reservation.customer_email|default:"N/A" }}</div>
+                                            <div>{{ reservation.customer_phone|default:"N/A" }}</div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">{{ reservation.party_size }} guests</span>
+                                    </td>
+                                    <td>{{ reservation.reservation_date|date:"M d, Y" }}</td>
+                                    <td>{{ reservation.reservation_time|time:"H:i" }}</td>
+                                    <td>
+                                        {% if reservation.table %}
+                                            <span class="badge bg-primary">{{ reservation.table.table_number }}</span>
+                                            <small class="text-muted">(Capacity: {{ reservation.table.capacity }})</small>
+                                        {% else %}
+                                            <span class="text-muted">Not assigned</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if reservation.status == 'PENDING' %}bg-warning text-dark
+                                            {% elif reservation.status == 'CONFIRMED' %}bg-success
+                                            {% elif reservation.status == 'COMPLETED' %}bg-secondary
+                                            {% elif reservation.status == 'CANCELLED' %}bg-danger
+                                            {% else %}bg-secondary{% endif %}">
+                                            {{ reservation.status }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if reservation.special_requests %}
+                                            <button class="btn btn-sm btn-outline-info" onclick="showSpecialRequests('{{ reservation.id }}', `{{ reservation.special_requests|escapejs }}`)" title="View special requests">
+                                                <i class="fas fa-sticky-note"></i>
+                                            </button>
+                                        {% else %}
+                                            <span class="text-muted">None</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            {% if reservation.status == 'PENDING' %}
+                                                <button class="btn btn-sm btn-success" onclick="updateReservationStatus('{{ reservation.id }}', 'CONFIRMED')">
+                                                    <i class="fas fa-check"></i> Confirm
+                                                </button>
+                                            {% endif %}
+                                            {% if reservation.status == 'PENDING' or reservation.status == 'CONFIRMED' %}
+                                                <button class="btn btn-sm btn-outline-danger" onclick="updateReservationStatus('{{ reservation.id }}', 'CANCELLED')">
+                                                    <i class="fas fa-times"></i> Cancel
+                                                </button>
+                                            {% endif %}
+                                            {% if reservation.status == 'CONFIRMED' %}
+                                                <button class="btn btn-sm btn-outline-secondary" onclick="updateReservationStatus('{{ reservation.id }}', 'COMPLETED')">
+                                                    <i class="fas fa-check-double"></i> Complete
+                                                </button>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-calendar-alt fa-4x text-muted mb-3"></i>
+                        <h4>No reservations found</h4>
+                        <p class="text-muted">
+                            {% if current_status or current_date %}
+                                No reservations found with the current filters.
+                            {% else %}
+                                No reservations yet. Create your first reservation!
+                            {% endif %}
+                        </p>
+                        <a href="?status=" class="btn btn-primary">
+                            <i class="fas fa-arrow-left me-2"></i>Clear Filters
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create Reservation Modal -->
+<div class="modal fade" id="createReservationModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Create New Reservation</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="createReservationForm">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="customerName" class="form-label">Customer Name *</label>
+                        <input type="text" class="form-control" id="customerName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="customerEmail" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="customerEmail">
+                    </div>
+                    <div class="mb-3">
+                        <label for="customerPhone" class="form-label">Phone</label>
+                        <input type="tel" class="form-control" id="customerPhone">
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="partySize" class="form-label">Party Size *</label>
+                            <input type="number" class="form-control" id="partySize" min="1" max="20" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="tableSelect" class="form-label">Table</label>
+                            <select class="form-select" id="tableSelect">
+                                <option value="">Auto-assign</option>
+                                {% for table in tables %}
+                                <option value="{{ table.id }}">{{ table.table_number }} (Capacity: {{ table.capacity }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="reservationDate" class="form-label">Date *</label>
+                            <input type="date" class="form-control" id="reservationDate" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="reservationTime" class="form-label">Time *</label>
+                            <input type="time" class="form-control" id="reservationTime" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="specialRequests" class="form-label">Special Requests</label>
+                        <textarea class="form-control" id="specialRequests" rows="3" placeholder="Any special requirements or preferences..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="createReservation()">Create Reservation</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Special Requests Modal -->
+<div class="modal fade" id="specialRequestsModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Special Requests</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="specialRequestsContent"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading indicator -->
+<div class="loading">
+    <i class="fas fa-spinner fa-spin"></i>
+    <p class="mt-2">Loading...</p>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function createReservation() {
+    const form = document.getElementById('createReservationForm');
+    const formData = new FormData(form);
+    
+    const reservationData = {
+        customer_name: document.getElementById('customerName').value,
+        customer_email: document.getElementById('customerEmail').value,
+        customer_phone: document.getElementById('customerPhone').value,
+        party_size: parseInt(document.getElementById('partySize').value),
+        table_id: document.getElementById('tableSelect').value || null,
+        reservation_date: document.getElementById('reservationDate').value,
+        reservation_time: document.getElementById('reservationTime').value + ':00',
+        special_requests: document.getElementById('specialRequests').value
+    };
+    
+    if (!reservationData.customer_name || !reservationData.party_size || !reservationData.reservation_date || !reservationData.reservation_time) {
+        showAlert('Please fill in all required fields', 'warning');
+        return;
+    }
+    
+    showLoading();
+    
+    fetch('/api/restaurant/reservations/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify(reservationData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        hideLoading();
+        if (data.error) {
+            showAlert(data.error, 'danger');
+        } else {
+            showAlert('Reservation created successfully', 'success');
+            bootstrap.Modal.getInstance(document.getElementById('createReservationModal')).hide();
+            form.reset();
+            location.reload();
+        }
+    })
+    .catch(error => {
+        hideLoading();
+        showAlert('Failed to create reservation', 'danger');
+    });
+}
+
+function updateReservationStatus(reservationId, newStatus) {
+    if (confirm(`Update reservation status to ${newStatus}?`)) {
+        showLoading();
+        
+        fetch(`/api/restaurant/reservations/${reservationId}/`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({
+                status: newStatus
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            hideLoading();
+            if (data.error) {
+                showAlert(data.error, 'danger');
+            } else {
+                showAlert(`Reservation status updated to ${newStatus}`, 'success');
+                location.reload();
+            }
+        })
+        .catch(error => {
+            hideLoading();
+            showAlert('Failed to update reservation status', 'danger');
+        });
+    }
+}
+
+function showSpecialRequests(reservationId, requests) {
+    document.getElementById('specialRequestsContent').innerHTML = `
+        <div class="alert alert-info">
+            <i class="fas fa-sticky-note me-2"></i>
+            ${requests || 'No special requests'}
+        </div>
+    `;
+    
+    const modal = new bootstrap.Modal(document.getElementById('specialRequestsModal'));
+    modal.show();
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// Set minimum date to today
+document.addEventListener('DOMContentLoaded', function() {
+    const dateInput = document.getElementById('reservationDate');
+    if (dateInput) {
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.min = today;
+    }
+    
+    // Modal focus management
+    const createModal = document.getElementById('createReservationModal');
+    const specialModal = document.getElementById('specialRequestsModal');
+    
+    createModal.addEventListener('hidden.bs.modal', function () {
+        if (document.activeElement && createModal.contains(document.activeElement)) {
+            document.activeElement.blur();
+        }
+    });
+    
+    specialModal.addEventListener('hidden.bs.modal', function () {
+        if (document.activeElement && specialModal.contains(document.activeElement)) {
+            document.activeElement.blur();
+        }
+    });
+    
+    createModal.addEventListener('show.bs.modal', function () {
+        setTimeout(() => {
+            document.getElementById('customerName').focus();
+        }, 150);
+    });
+});
+</script>
+{% endblock %}

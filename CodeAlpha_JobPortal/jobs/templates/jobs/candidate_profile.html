@@ -1,0 +1,333 @@
+{% extends 'jobs/base.html' %}
+
+{% block title %}Candidate Profile - JobBoard Pro{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero" style="padding: 2rem 0;">
+    <div class="container">
+        <h1>My Profile</h1>
+        <p>Manage your personal information and job preferences</p>
+    </div>
+</section>
+
+<!-- Profile Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Personal Information</h5>
+                    </div>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label">First Name</label>
+                                        <input type="text" name="first_name" class="form-control" 
+                                               value="{{ profile.first_name|default:user.first_name }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label">Last Name</label>
+                                        <input type="text" name="last_name" class="form-control" 
+                                               value="{{ profile.last_name|default:user.last_name }}" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label">Email</label>
+                                        <input type="email" name="email" class="form-control" 
+                                               value="{{ user.email }}" readonly>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label">Phone</label>
+                                        <input type="tel" name="phone" class="form-control" 
+                                               value="{{ profile.phone|default:'' }}">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label class="form-label">Location</label>
+                                <input type="text" name="location" class="form-control" 
+                                       value="{{ profile.location|default:'' }}" placeholder="City, Country">
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label class="form-label">Professional Bio</label>
+                                <textarea name="bio" class="form-control" rows="4" 
+                                          placeholder="Tell employers about your professional background, skills, and career goals...">{{ profile.bio|default:'' }}</textarea>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label">Years of Experience</label>
+                                        <select name="years_of_experience" class="form-control">
+                                            <option value="">Select Experience</option>
+                                            <option value="0-1" {% if profile.years_of_experience == '0-1' %}selected{% endif %}>0-1 years</option>
+                                            <option value="2-3" {% if profile.years_of_experience == '2-3' %}selected{% endif %}>2-3 years</option>
+                                            <option value="4-5" {% if profile.years_of_experience == '4-5' %}selected{% endif %}>4-5 years</option>
+                                            <option value="6-10" {% if profile.years_of_experience == '6-10' %}selected{% endif %}>6-10 years</option>
+                                            <option value="10+" {% if profile.years_of_experience == '10+' %}selected{% endif %}>10+ years</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label">Current Job Title</label>
+                                        <input type="text" name="current_job_title" class="form-control" 
+                                               value="{{ profile.current_job_title|default:'' }}">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label">Current Company</label>
+                                        <input type="text" name="current_company" class="form-control" 
+                                               value="{{ profile.current_company|default:'' }}">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label">LinkedIn Profile</label>
+                                        <input type="url" name="linkedin_profile" class="form-control" 
+                                               value="{{ profile.linkedin_profile|default:'' }}" 
+                                               placeholder="https://linkedin.com/in/yourprofile">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label class="form-label">GitHub Profile</label>
+                                <input type="url" name="github_profile" class="form-control" 
+                                       value="{{ profile.github_profile|default:'' }}" 
+                                       placeholder="https://github.com/yourusername">
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <div class="form-check">
+                                    <input type="checkbox" name="is_seeking_employment" class="form-check-input" 
+                                           {% if profile.is_seeking_employment %}checked{% endif %} id="seeking">
+                                    <label class="form-check-label" for="seeking">
+                                        Actively seeking employment
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Update Profile
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Resume Management -->
+                <div class="card mt-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">My Resumes</h5>
+                        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#uploadResumeModal">
+                            <i class="fas fa-upload"></i> Upload Resume
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted">Upload and manage your resumes. Set one as your default for applications.</p>
+                        <div id="resumes-container">
+                            <p class="text-center">Loading resumes...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Profile Completion</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="progress mb-3">
+                            <div class="progress-bar" role="progressbar" style="width: 65%">
+                                65%
+                            </div>
+                        </div>
+                        <p class="small text-muted">Complete your profile to increase visibility to employers.</p>
+                        
+                        <h6>Quick Stats</h6>
+                        <ul class="list-unstyled">
+                            <li><strong>Applications:</strong> 5</li>
+                            <li><strong>Saved Jobs:</strong> 8</li>
+                            <li><strong>Profile Views:</strong> 142</li>
+                            <li><strong>Member Since:</strong> {{ user.date_joined|date:"M Y" }}</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h5 class="mb-0">Quick Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'jobs' %}" class="btn btn-primary">
+                                <i class="fas fa-search"></i> Browse Jobs
+                            </a>
+                            <a href="{% url 'my_applications' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-list"></i> My Applications
+                            </a>
+                            <a href="{% url 'candidate_dashboard' %}" class="btn btn-outline-info">
+                                <i class="fas fa-tachometer-alt"></i> Dashboard
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Upload Resume Modal -->
+<div class="modal fade" id="uploadResumeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Upload Resume</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="upload-resume-form">
+                <div class="modal-body">
+                    <div class="form-group mb-3">
+                        <label class="form-label">Resume File</label>
+                        <input type="file" name="file" class="form-control" accept=".pdf,.doc,.docx" required>
+                        <small class="text-muted">Accepted formats: PDF, DOC, DOCX (Max 5MB)</small>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label class="form-label">Resume Title</label>
+                        <input type="text" name="title" class="form-control" placeholder="e.g., Software Developer Resume" required>
+                    </div>
+                    <div class="form-check">
+                        <input type="checkbox" name="is_default" class="form-check-input" id="default-resume">
+                        <label class="form-check-label" for="default-resume">
+                            Set as default resume
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Upload Resume</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Load resumes
+    loadResumes();
+    
+    // Handle resume upload
+    const uploadForm = document.getElementById('upload-resume-form');
+    if (uploadForm) {
+        uploadForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            uploadResume();
+        });
+    }
+});
+
+async function loadResumes() {
+    try {
+        const resumes = await apiCall('resumes/');
+        const container = document.getElementById('resumes-container');
+        
+        if (resumes.length === 0) {
+            container.innerHTML = '<p class="text-center text-muted">No resumes uploaded yet.</p>';
+            return;
+        }
+        
+        const resumesHTML = resumes.map(resume => `
+            <div class="border rounded p-3 mb-2">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-1">${resume.title}</h6>
+                        <small class="text-muted">Uploaded: ${new Date(resume.uploaded_at).toLocaleDateString()}</small>
+                        ${resume.is_default ? '<span class="badge bg-primary ms-2">Default</span>' : ''}
+                    </div>
+                    <div>
+                        ${!resume.is_default ? `<button onclick="setDefaultResume('${resume.id}')" class="btn btn-sm btn-outline-primary">Set Default</button>` : ''}
+                        <button onclick="deleteResume('${resume.id}')" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+        
+        container.innerHTML = resumesHTML;
+    } catch (error) {
+        console.error('Failed to load resumes:', error);
+        document.getElementById('resumes-container').innerHTML = '<p class="text-center text-danger">Failed to load resumes.</p>';
+    }
+}
+
+async function uploadResume() {
+    const form = document.getElementById('upload-resume-form');
+    const formData = new FormData(form);
+    
+    try {
+        await apiCall('resumes/', {
+            method: 'POST',
+            body: formData
+        });
+        
+        showAlert('Resume uploaded successfully!', 'success');
+        bootstrap.Modal.getInstance(document.getElementById('uploadResumeModal')).hide();
+        form.reset();
+        loadResumes();
+    } catch (error) {
+        showAlert('Failed to upload resume: ' + error.message, 'error');
+    }
+}
+
+async function setDefaultResume(resumeId) {
+    try {
+        await apiCall(`resumes/${resumeId}/set_default/`, {
+            method: 'POST'
+        });
+        
+        showAlert('Default resume updated!', 'success');
+        loadResumes();
+    } catch (error) {
+        showAlert('Failed to update default resume: ' + error.message, 'error');
+    }
+}
+
+async function deleteResume(resumeId) {
+    if (!confirm('Are you sure you want to delete this resume?')) return;
+    
+    try {
+        await apiCall(`resumes/${resumeId}/`, {
+            method: 'DELETE'
+        });
+        
+        showAlert('Resume deleted successfully!', 'success');
+        loadResumes();
+    } catch (error) {
+        showAlert('Failed to delete resume: ' + error.message, 'error');
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+
+{% block title %}Events - EventHub{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="fas fa-calendar-alt me-2"></i>Discover Events</h2>
+            <p class="text-muted">Find amazing events in your area</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            {% if user.is_authenticated and user.profile.is_organizer %}
+            <a href="{% url 'events:create_event' %}" class="btn btn-gradient-primary">
+                <i class="fas fa-plus me-2"></i>Create Event
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-4">
+                            <input type="text" class="form-control" name="search" placeholder="Search events..." value="{{ current_search }}">
+                        </div>
+                        <div class="col-md-2">
+                            <select class="form-control" name="category">
+                                <option value="">All Categories</option>
+                                {% for category in categories %}
+                                <option value="{{ category.id }}" {% if current_category == category.id|stringformat:'s' %}selected{% endif %}>
+                                    {{ category.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <select class="form-control" name="date">
+                                <option value="">Any Time</option>
+                                <option value="today" {% if current_date_filter == 'today' %}selected{% endif %}>Today</option>
+                                <option value="tomorrow" {% if current_date_filter == 'tomorrow' %}selected{% endif %}>Tomorrow</option>
+                                <option value="this_week" {% if current_date_filter == 'this_week' %}selected{% endif %}>This Week</option>
+                                <option value="this_month" {% if current_date_filter == 'this_month' %}selected{% endif %}>This Month</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <select class="form-control" name="price">
+                                <option value="">Any Price</option>
+                                <option value="free" {% if current_price_filter == 'free' %}selected{% endif %}>Free</option>
+                                <option value="paid" {% if current_price_filter == 'paid' %}selected{% endif %}>Paid</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-gradient-secondary w-100">
+                                <i class="fas fa-search me-1"></i>Search
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Events Grid -->
+    <div class="row">
+        {% for event in events %}
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100">
+                {% if event.image %}
+                <img src="{{ event.image }}" class="card-img-top" alt="{{ event.title }}" style="height: 200px; object-fit: cover;">
+                {% else %}
+                <div class="card-img-top d-flex align-items-center justify-content-center" style="height: 200px; background: linear-gradient(135deg, {{ event.category.color }}20 0%, {{ event.category.color }}10 100%);">
+                    <i class="fas fa-calendar-alt" style="font-size: 3rem; color: {{ event.category.color }};"></i>
+                </div>
+                {% endif %}
+
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge" style="background-color: {{ event.category.color }};">
+                            {{ event.category.name }}
+                        </span>
+                        {% if event.is_featured %}
+                        <small class="text-warning">
+                            <i class="fas fa-star me-1"></i>Featured
+                        </small>
+                        {% endif %}
+                    </div>
+
+                    <h5 class="card-title">{{ event.title }}</h5>
+                    <p class="card-text text-muted">{{ event.short_description|truncatewords:20 }}</p>
+
+                    <div class="mt-auto">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-calendar-alt text-primary me-2"></i>
+                            <small>{{ event.start_datetime|date:"M d, Y" }} at {{ event.start_datetime|time:"g:i A" }}</small>
+                        </div>
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-map-marker-alt text-primary me-2"></i>
+                            <small>{{ event.venue_name }}, {{ event.city }}</small>
+                        </div>
+                        <div class="d-flex align-items-center mb-3">
+                            {% if event.is_free %}
+                                <i class="fas fa-tag text-success me-2"></i>
+                                <span class="text-success fw-bold">Free</span>
+                            {% else %}
+                                <i class="fas fa-dollar-sign text-primary me-2"></i>
+                                <span class="fw-bold">${{ event.price }}</span>
+                            {% endif %}
+                            <span class="ms-auto text-muted">
+                                <i class="fas fa-users me-1"></i>
+                                {{ event.available_spots }} spots left
+                            </span>
+                        </div>
+                        <a href="{% url 'events:event_detail' slug=event.slug %}" class="btn btn-gradient-primary w-100">
+                            <i class="fas fa-info-circle me-2"></i>View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="text-center py-5">
+                <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                <h4>No Events Found</h4>
+                <p class="text-muted">Try adjusting your search criteria or check back later for new events.</p>
+                {% if user.is_authenticated and user.profile.is_organizer %}
+                <a href="{% url 'events:create_event' %}" class="btn btn-gradient-primary">
+                    <i class="fas fa-plus me-2"></i>Create the First Event
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <nav aria-label="Event pagination">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.date %}&date={{ request.GET.date }}{% endif %}{% if request.GET.price %}&price={{ request.GET.price }}{% endif %}">First</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.date %}&date={{ request.GET.date }}{% endif %}{% if request.GET.price %}&price={{ request.GET.price }}{% endif %}">Previous</a>
+                        </li>
+                    {% endif %}
+
+                    <li class="page-item active">
+                        <span class="page-link">
+                            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                        </span>
+                    </li>
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.date %}&date={{ request.GET.date }}{% endif %}{% if request.GET.price %}&price={{ request.GET.price }}{% endif %}">Next</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.date %}&date={{ request.GET.date }}{% endif %}{% if request.GET.price %}&price={{ request.GET.price }}{% endif %}">Last</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+// Auto-submit search form on select changes
+document.addEventListener('DOMContentLoaded', function() {
+    const selects = document.querySelectorAll('select[name="category"], select[name="date"], select[name="price"]');
+    selects.forEach(select => {
+        select.addEventListener('change', function() {
+            this.form.submit();
+        });
+    });
+});
+</script>
+{% endblock %}

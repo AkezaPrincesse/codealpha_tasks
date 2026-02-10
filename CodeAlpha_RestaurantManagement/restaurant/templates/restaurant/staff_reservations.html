@@ -1,0 +1,202 @@
+{% extends 'restaurant/staff_base.html' %}
+
+{% block title %}Reservations - Staff Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Reservation Management</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="text-muted">
+            <i class="fas fa-info-circle me-1"></i>
+            Staff Access - View Only
+        </div>
+    </div>
+</div>
+
+<!-- Today's Reservations -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-calendar-day me-2"></i>Today's Reservations
+                    <span class="badge bg-primary ms-2">{{ today_reservations|length }}</span>
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if today_reservations %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Customer</th>
+                                <th>Contact</th>
+                                <th>Party Size</th>
+                                <th>Table</th>
+                                <th>Status</th>
+                                <th>Special Requests</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reservation in today_reservations %}
+                            <tr>
+                                <td>
+                                    <span class="badge 
+                                        {% if reservation.status == 'CONFIRMED' %}bg-success
+                                        {% elif reservation.status == 'PENDING' %}bg-warning text-dark
+                                        {% else %}bg-secondary
+                                        {% endif %}">
+                                        {{ reservation.reservation_time|date:"H:i" }}
+                                    </span>
+                                </td>
+                                <td>{{ reservation.customer_name }}</td>
+                                <td>{{ reservation.contact_phone }}</td>
+                                <td>{{ reservation.party_size }} guests</td>
+                                <td>
+                                    {% if reservation.table %}
+                                        Table {{ reservation.table.table_number }}
+                                    {% else %}
+                                        <span class="text-muted">Not assigned</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge 
+                                        {% if reservation.status == 'CONFIRMED' %}bg-success
+                                        {% elif reservation.status == 'PENDING' %}bg-warning text-dark
+                                        {% elif reservation.status == 'CANCELLED' %}bg-danger
+                                        {% else %}bg-secondary
+                                        {% endif %}">
+                                        {{ reservation.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if reservation.special_requests %}
+                                        <small class="text-muted">{{ reservation.special_requests|truncatewords:8 }}</small>
+                                    {% else %}
+                                        <span class="text-muted">None</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No reservations for today</h5>
+                    <p class="text-muted">All tables are available for walk-in customers</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upcoming Reservations -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-calendar-alt me-2"></i>Upcoming Reservations
+                    <span class="badge bg-info ms-2">{{ upcoming_reservations|length }}</span>
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if upcoming_reservations %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Customer</th>
+                                <th>Party Size</th>
+                                <th>Table</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reservation in upcoming_reservations %}
+                            <tr>
+                                <td>{{ reservation.reservation_date|date:"M d, Y" }}</td>
+                                <td>{{ reservation.reservation_time|date:"H:i" }}</td>
+                                <td>{{ reservation.customer_name }}</td>
+                                <td>{{ reservation.party_size }} guests</td>
+                                <td>
+                                    {% if reservation.table %}
+                                        Table {{ reservation.table.table_number }}
+                                    {% else %}
+                                        <span class="text-muted">Not assigned</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge 
+                                        {% if reservation.status == 'CONFIRMED' %}bg-success
+                                        {% elif reservation.status == 'PENDING' %}bg-warning text-dark
+                                        {% elif reservation.status == 'CANCELLED' %}bg-danger
+                                        {% else %}bg-secondary
+                                        {% endif %}">
+                                        {{ reservation.get_status_display }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-calendar-check fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No upcoming reservations</h5>
+                    <p class="text-muted">All clear for the next few days</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-refresh reservations every 30 seconds
+function refreshReservations() {
+    fetch(window.location.href, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.text())
+    .then(html => {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+        const newContent = doc.querySelector('.container-fluid').innerHTML;
+        document.querySelector('.container-fluid').innerHTML = newContent;
+    })
+    .catch(error => {
+        console.error('Error refreshing reservations:', error);
+    });
+}
+
+// Set up auto-refresh
+setInterval(refreshReservations, 30000); // Refresh every 30 seconds
+
+// Show reservation details in modal (optional enhancement)
+function showReservationDetails(reservationId) {
+    // This could be expanded to show more details in a modal
+    console.log('Show details for reservation:', reservationId);
+}
+
+// Initialize tooltips and other UI elements
+document.addEventListener('DOMContentLoaded', function() {
+    // Add any initialization code here
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    const tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+</script>
+{% endblock %}

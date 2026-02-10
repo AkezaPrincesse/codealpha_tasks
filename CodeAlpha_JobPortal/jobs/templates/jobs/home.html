@@ -1,0 +1,243 @@
+{% extends 'jobs/base.html' %}
+
+{% block title %}Home - JobBoard Pro{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container">
+        <h1>Find Your Dream Job</h1>
+        <p>Connect with top employers and discover exciting career opportunities</p>
+        <a href="{% url 'jobs' %}" class="btn btn-light btn-lg">
+            <i class="fas fa-search"></i> Browse Jobs
+        </a>
+    </div>
+</section>
+
+<!-- Search Section -->
+<section class="search-section">
+    <div class="container">
+        <form id="search-form" class="search-form">
+            <div class="form-group">
+                <label class="form-label">Keywords</label>
+                <input type="text" name="search" class="form-control" placeholder="Job title, skills, or keywords">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Location</label>
+                <input type="text" name="location" class="form-control" placeholder="City or remote">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Job Type</label>
+                <select name="job_type" class="form-control">
+                    <option value="">All Types</option>
+                    <option value="full_time">Full Time</option>
+                    <option value="part_time">Part Time</option>
+                    <option value="contract">Contract</option>
+                    <option value="internship">Internship</option>
+                    <option value="remote">Remote</option>
+                </select>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-search"></i> Search Jobs
+            </button>
+        </form>
+    </div>
+</section>
+
+<!-- Featured Jobs Section -->
+<section class="jobs-section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Featured Jobs</h2>
+            <a href="{% url 'jobs' %}" class="btn btn-outline">View All Jobs</a>
+        </div>
+        
+        <div id="jobs-container">
+            <div class="loading">
+                <div class="spinner"></div>
+                Loading featured jobs...
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number" data-count="1000">0</div>
+                    <div class="stat-label">Active Jobs</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number" data-count="500">0</div>
+                    <div class="stat-label">Companies</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number" data-count="10000">0</div>
+                    <div class="stat-label">Job Seekers</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number" data-count="95">0</div>
+                    <div class="stat-label">Success Rate %</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title">How It Works</h2>
+            <p class="text-muted">Get hired in 3 simple steps</p>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-4 text-center mb-4">
+                <div class="mb-3">
+                    <i class="fas fa-user-plus fa-3x text-primary"></i>
+                </div>
+                <h4>Create Profile</h4>
+                <p class="text-muted">Sign up and create your professional profile with your skills and experience</p>
+            </div>
+            
+            <div class="col-md-4 text-center mb-4">
+                <div class="mb-3">
+                    <i class="fas fa-search fa-3x text-primary"></i>
+                </div>
+                <h4>Find Jobs</h4>
+                <p class="text-muted">Search through thousands of job listings and find positions that match your skills</p>
+            </div>
+            
+            <div class="col-md-4 text-center mb-4">
+                <div class="mb-3">
+                    <i class="fas fa-paper-plane fa-3x text-primary"></i>
+                </div>
+                <h4>Apply & Get Hired</h4>
+                <p class="text-muted">Submit your applications and connect directly with employers</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title">Success Stories</h2>
+            <p class="text-muted">Hear from people who found their dream jobs</p>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                        </div>
+                        <p class="card-text">"JobBoard Pro helped me find my dream job in just 2 weeks! The platform is easy to use and has great opportunities."</p>
+                        <footer class="blockquote-footer">
+                            <strong>Sarah Johnson</strong> - Software Developer
+                        </footer>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                        </div>
+                        <p class="card-text">"As an employer, I've found amazing talent through this platform. The quality of candidates is exceptional."</p>
+                        <footer class="blockquote-footer">
+                            <strong>Michael Chen</strong> - HR Manager
+                        </footer>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                        </div>
+                        <p class="card-text">"The application process is seamless, and I love getting real-time updates on my application status."</p>
+                        <footer class="blockquote-footer">
+                            <strong>Alex Rodriguez</strong> - Marketing Specialist
+                        </footer>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Load featured jobs on page load
+document.addEventListener('DOMContentLoaded', function() {
+    // Load featured jobs from the API
+    searchJobs({ featured: 'true' });
+    
+    // Animate stats counter
+    const observerOptions = {
+        threshold: 0.5
+    };
+    
+    const observer = new IntersectionObserver(function(entries) {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const counter = entry.target;
+                const target = parseInt(counter.getAttribute('data-count'));
+                let current = 0;
+                const increment = target / 100;
+                
+                const updateCounter = () => {
+                    if (current < target) {
+                        current += increment;
+                        counter.textContent = Math.ceil(current).toLocaleString();
+                        requestAnimationFrame(updateCounter);
+                    } else {
+                        counter.textContent = target.toLocaleString();
+                    }
+                };
+                
+                updateCounter();
+                observer.unobserve(counter);
+            }
+        });
+    }, observerOptions);
+    
+    document.querySelectorAll('.stat-number').forEach(counter => {
+        observer.observe(counter);
+    });
+});
+</script>
+{% endblock %}

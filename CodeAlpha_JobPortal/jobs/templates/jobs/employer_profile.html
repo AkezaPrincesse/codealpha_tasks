@@ -1,0 +1,167 @@
+{% extends 'jobs/base.html' %}
+
+{% block title %}Employer Profile - JobBoard Pro{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero" style="padding: 2rem 0;">
+    <div class="container">
+        <h1>Company Profile</h1>
+        <p>Manage your company information and job postings</p>
+    </div>
+</section>
+
+<!-- Profile Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Company Information</h5>
+                    </div>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label">Company Name</label>
+                                        <input type="text" name="company_name" class="form-control" 
+                                               value="{{ profile.company_name|default:'' }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label">Industry</label>
+                                        <select name="industry" class="form-control">
+                                            <option value="">Select Industry</option>
+                                            <option value="Technology" {% if profile.industry == 'Technology' %}selected{% endif %}>Technology</option>
+                                            <option value="Healthcare" {% if profile.industry == 'Healthcare' %}selected{% endif %}>Healthcare</option>
+                                            <option value="Finance" {% if profile.industry == 'Finance' %}selected{% endif %}>Finance</option>
+                                            <option value="Education" {% if profile.industry == 'Education' %}selected{% endif %}>Education</option>
+                                            <option value="Retail" {% if profile.industry == 'Retail' %}selected{% endif %}>Retail</option>
+                                            <option value="Manufacturing" {% if profile.industry == 'Manufacturing' %}selected{% endif %}>Manufacturing</option>
+                                            <option value="Other" {% if profile.industry == 'Other' %}selected{% endif %}>Other</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label">Company Size</label>
+                                        <select name="company_size" class="form-control">
+                                            <option value="">Select Size</option>
+                                            <option value="1-10" {% if profile.company_size == '1-10' %}selected{% endif %}>1-10 employees</option>
+                                            <option value="11-50" {% if profile.company_size == '11-50' %}selected{% endif %}>11-50 employees</option>
+                                            <option value="51-200" {% if profile.company_size == '51-200' %}selected{% endif %}>51-200 employees</option>
+                                            <option value="201-500" {% if profile.company_size == '201-500' %}selected{% endif %}>201-500 employees</option>
+                                            <option value="500+" {% if profile.company_size == '500+' %}selected{% endif %}>500+ employees</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label">Location</label>
+                                        <input type="text" name="location" class="form-control" 
+                                               value="{{ profile.location|default:'' }}">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label class="form-label">Company Description</label>
+                                <textarea name="company_description" class="form-control" rows="4" 
+                                          placeholder="Tell job seekers about your company culture, mission, and values...">{{ profile.company_description|default:'' }}</textarea>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label">Contact Email</label>
+                                        <input type="email" name="contact_email" class="form-control" 
+                                               value="{{ profile.contact_email|default:'' }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label">Contact Phone</label>
+                                        <input type="tel" name="contact_phone" class="form-control" 
+                                               value="{{ profile.contact_phone|default:'' }}">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label class="form-label">Company Website</label>
+                                <input type="url" name="company_website" class="form-control" 
+                                       value="{{ profile.company_website|default:'' }}" placeholder="https://example.com">
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <div class="form-check">
+                                    <input type="checkbox" name="is_verified" class="form-check-input" 
+                                           {% if profile.is_verified %}checked{% endif %} id="verified">
+                                    <label class="form-check-label" for="verified">
+                                        Verified Company (admin approval required)
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Update Profile
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Profile Completion</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="progress mb-3">
+                            <div class="progress-bar" role="progressbar" style="width: 75%">
+                                75%
+                            </div>
+                        </div>
+                        <p class="small text-muted">Complete your profile to attract more qualified candidates.</p>
+                        
+                        <h6>Quick Stats</h6>
+                        <ul class="list-unstyled">
+                            <li><strong>Active Jobs:</strong> 3</li>
+                            <li><strong>Total Applications:</strong> 15</li>
+                            <li><strong>Profile Views:</strong> 245</li>
+                            <li><strong>Member Since:</strong> {{ user.date_joined|date:"M Y" }}</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h5 class="mb-0">Quick Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'post_job' %}" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> Post New Job
+                            </a>
+                            <a href="{% url 'employer_dashboard' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-tachometer-alt"></i> Dashboard
+                            </a>
+                            <a href="/admin/" class="btn btn-outline-info">
+                                <i class="fas fa-cog"></i> Admin Panel
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
